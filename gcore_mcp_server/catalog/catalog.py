@@ -36,7 +36,7 @@ EXCLUDED_METHODS = frozenset({"with_options", "copy", "as_dict"})
 
 # Temporary SDK clients that keep old routes for the Terraform provider only. The
 # SDK removes them in a later release, so tools must use the replacement clients.
-TEMPORARY_CLIENTS = frozenset({"cloud.baremetal_regional"})
+TEMPORARY_CLIENTS = frozenset({"cloud.baremetal_regional", "cloud.instances_regional"})
 
 
 @dataclass
@@ -355,8 +355,8 @@ class Catalog:
             path = self._path_tokens[entry.name]
             # How many of the user's words (or their synonyms) name this path.
             coverage = sum(1 for words in synonyms if path & words)
-            # Path words the user did not ask about (``interfaces`` in
-            # cloud.instances.interfaces.list for "list instances").
+            # Path words the user did not ask about (``images`` in
+            # cloud.instances.images.list for "list instances").
             extra = len(path - expanded - {entry.service})
             verb = entry.name.rsplit(".", 1)[-1].split("_")[0]
             if query_verbs:

@@ -114,7 +114,9 @@ async def t_total_volume_gb(c: Any) -> int:
 
 
 async def t_instance_count(c: Any) -> int:
-    return (await c.cloud.instances.list(limit=1000)).count or 0
+    # the list covers every region unless it is filtered
+    page = await c.cloud.instances.list(region_ids=[c.cloud_region_id], limit=1000)
+    return page.count or 0
 
 
 async def t_ssh_keys(c: Any) -> int:
@@ -130,8 +132,10 @@ async def t_security_groups(c: Any) -> int:
 
 
 async def t_flavor_2_4(c: Any) -> list[str]:
-    flavors = await _all(await c.cloud.instances.flavors.list())
-    return [f.flavor_name for f in flavors if f.vcpus == 2 and f.ram == 4096]
+    flavors = await _all(
+        await c.cloud.instances.flavors.list(region_ids=[c.cloud_region_id], limit=1000)
+    )
+    return [f.name for f in flavors if f.vcpus == 2 and f.ram_mib == 4096]
 
 
 async def t_dns_zones(c: Any) -> int:

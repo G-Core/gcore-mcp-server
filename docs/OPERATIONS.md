@@ -1,7 +1,7 @@
 # Operations
 
-Every operation of the `gcore` Python SDK v0.63.0 that this server exposes:
-823 in total. Each one is named by its SDK path, which is also what
+Every operation of the `gcore` Python SDK v0.65.0 that this server exposes:
+834 in total. Each one is named by its SDK path, which is also what
 `GCORE_TOOLS` and `GCORE_DENY_TOOLS` patterns match (see the README, "Writing
 patterns").
 
@@ -126,22 +126,26 @@ date. Regenerate it with `UPDATE_SNAPSHOTS=1 uv run pytest tests/test_catalog.py
 | `cdn.trusted_ca_certificates.replace` | destructive | Change trusted CA certificate |
 | `cdn.update_account` | write | Change information about CDN service. |
 
-## cloud (413)
+## cloud (424)
 
 | operation | access | summary |
 |---|---|---|
 | `cloud.audit_logs.list` | read | Retrieve user action log for one client or a set of projects |
-| `cloud.baremetal.flavors.list` | read | List all available bare metal flavors in the specified project and region. |
+| `cloud.baremetal.flavors.list` | read | Bare metal flavors available to the client in all regions, with buildable capacity and port support. |
 | `cloud.baremetal.images.list` | read | Retrieve a list of available images for bare metal servers. |
-| `cloud.baremetal.servers.action` | destructive | The action can be one of: start, stop, reboot or `reboot_hard`. |
-| `cloud.baremetal.servers.create` | write | Create a new bare metal server with the specified configuration. |
-| `cloud.baremetal.servers.create_and_poll` | write | Create a bare metal server and wait for it to be ready. Waits for the task to finish. |
-| `cloud.baremetal.servers.delete` | destructive | Delete a bare metal server and it's associated resources |
-| `cloud.baremetal.servers.get` | read | Retrieve detailed information about a specific baremetal instance. |
-| `cloud.baremetal.servers.list` | read | List all bare metal servers in the specified project and region. |
+| `cloud.baremetal.servers.action` | destructive | Change the power state of a bare metal server. |
+| `cloud.baremetal.servers.action_and_poll` | destructive | Run a power action on a bare metal server, wait for every task to finish, and return the server. Waits for the task to finish. |
+| `cloud.baremetal.servers.console.get` | read | Returns a URL that gives access to the remote console of a bare metal server. |
+| `cloud.baremetal.servers.create` | write | Create a bare metal server. |
+| `cloud.baremetal.servers.create_and_poll` | write | Create a bare metal server, wait for every task to finish, and return the new server. Waits for the task to finish. |
+| `cloud.baremetal.servers.delete` | destructive | Delete a bare metal server. |
+| `cloud.baremetal.servers.delete_and_poll` | destructive | Delete a bare metal server and wait for every task to finish. Waits for the task to finish. |
+| `cloud.baremetal.servers.get` | read | Returns a single bare metal server by ID, resolved across all regions. |
+| `cloud.baremetal.servers.list` | read | List a project's bare metal servers across all regions. |
 | `cloud.baremetal.servers.rebuild` | destructive | Rebuild a bare metal server with a new image while preserving its configuration. |
 | `cloud.baremetal.servers.rebuild_and_poll` | destructive | Rebuild a bare metal server and wait for it to be ready. Waits for the task to finish. |
-| `cloud.baremetal.servers.update` | destructive | Rename bare metal server or update tags |
+| `cloud.baremetal.servers.update` | destructive | Send only the fields to change. |
+| `cloud.baremetal.servers.update_and_poll` | destructive | Update a bare metal server, wait for every task to finish, and return the server. Waits for the task to finish. |
 | `cloud.billing_reservations.list` | read | Get a list of billing reservations along with detailed information on resource configurations and associated pricing. |
 | `cloud.cost_reports.get_aggregated_monthly` | read | Retrieve a detailed cost report totals for a specified month, which includes both commit and pay-as-you-go (overcommit) prices. |
 | `cloud.cost_reports.get_breakdown` | read | Get daily costs for a given period, summed down to one dimension: region (default), project, resource type or flavor. |
@@ -276,20 +280,15 @@ date. Regenerate it with `UPDATE_SNAPSHOTS=1 uv run pytest tests/test_catalog.py
 | `cloud.inference.secrets.get` | read | Get inference secret |
 | `cloud.inference.secrets.list` | read | List inference secrets |
 | `cloud.inference.secrets.replace` | destructive | Replace inference secret |
-| `cloud.instances.action` | destructive | The action can be one of: start, stop, reboot, `reboot_hard`, suspend or resume. |
-| `cloud.instances.action_and_poll` | destructive | Perform the action on the instance and poll for the result. |
-| `cloud.instances.add_to_placement_group` | write | Add an instance to a placement group. |
-| `cloud.instances.add_to_placement_group_and_poll` | write | Put instance into the server group and poll for the result. |
-| `cloud.instances.assign_security_group` | write | Assign the security group to the server. |
-| `cloud.instances.create` | write | Create an instance with specified configuration. |
-| `cloud.instances.create_and_poll` | write | Create one or many instances or basic VMs and poll for the result. |
-| `cloud.instances.delete` | destructive | Delete instance |
-| `cloud.instances.delete_and_poll` | destructive | Delete instance and poll for the result. |
-| `cloud.instances.disable_port_security` | destructive | Deprecated. |
-| `cloud.instances.enable_port_security` | write | Deprecated. |
-| `cloud.instances.flavors.list` | read | Retrieve a list of available instance flavors in the project and region. |
-| `cloud.instances.get` | read | Retrieve detailed information about a specific instance. |
-| `cloud.instances.get_console` | read | Returns a URL to access the remote console for an instance. |
+| `cloud.instances.action` | destructive | Change the power state of an instance. |
+| `cloud.instances.action_and_poll` | destructive | Run a power action on an instance, wait for the task to finish, and return the instance. Waits for the task to finish. |
+| `cloud.instances.console.get` | read | Returns a URL that gives access to the remote console of an instance. |
+| `cloud.instances.create` | write | Create a virtual instance that boots from a volume. |
+| `cloud.instances.create_and_poll` | write | Create an instance, wait for the task to finish, and return the new instance. Waits for the task to finish. |
+| `cloud.instances.delete` | destructive | Cascade-delete volumes, ports, floating IPs based on preservation params. |
+| `cloud.instances.delete_and_poll` | destructive | Delete an instance and wait for the task to finish. Waits for the task to finish. |
+| `cloud.instances.flavors.list` | read | List the virtual instance flavors available to the client, across all regions. |
+| `cloud.instances.get` | read | Returns a single instance by ID, resolved across all regions. |
 | `cloud.instances.images.create_from_volume` | write | Create a new image from a bootable volume. |
 | `cloud.instances.images.create_from_volume_and_poll` | write | Create image from volume and poll for completion |
 | `cloud.instances.images.delete` | destructive | Delete a specific image. |
@@ -299,21 +298,13 @@ date. Regenerate it with `UPDATE_SNAPSHOTS=1 uv run pytest tests/test_catalog.py
 | `cloud.instances.images.update` | write | Update image properties and tags. |
 | `cloud.instances.images.upload` | write | Upload an image from a URL. |
 | `cloud.instances.images.upload_and_poll` | write | Upload image and poll for completion |
-| `cloud.instances.interfaces.attach` | write | Attach interface to instance |
-| `cloud.instances.interfaces.attach_and_poll` | write | Attach interface to instance using external extend and poll for completion. |
-| `cloud.instances.interfaces.detach` | destructive | Detach interface from instance |
-| `cloud.instances.interfaces.detach_and_poll` | destructive | Detach interface from instance and poll for completion. |
-| `cloud.instances.interfaces.list` | read | List all network interfaces attached to the specified instance. |
-| `cloud.instances.list` | read | List all instances in the specified project and region. |
-| `cloud.instances.metrics.list` | read | Get instance metrics, including cpu, memory, network and disk metrics |
+| `cloud.instances.list` | read | List a project's instances across all regions. |
+| `cloud.instances.metrics.list` | read | Returns the CPU, memory, network and disk metrics of an instance for a time range. |
 | `cloud.instances.rebuild` | destructive | Rebuild instance with a new image while preserving its configuration. |
 | `cloud.instances.rebuild_and_poll` | destructive | Rebuild the instance and poll for the result. |
-| `cloud.instances.remove_from_placement_group` | destructive | Remove an instance from its current placement group. |
-| `cloud.instances.remove_from_placement_group_and_poll` | destructive | Remove instance from the server group and poll for the result. |
-| `cloud.instances.resize` | destructive | Change flavor of the instance. |
-| `cloud.instances.resize_and_poll` | destructive | Change flavor of the instance and poll for the result. |
-| `cloud.instances.unassign_security_group` | destructive | Un-assign the security group to the server. |
-| `cloud.instances.update` | write | Rename instance or update tags |
+| `cloud.instances.resize_flavors.list` | read | Returns the flavors the instance can be resized to: the flavors in its region that keep its flavor family and network profile, without its current flavor. |
+| `cloud.instances.update` | destructive | Send only the fields to change. |
+| `cloud.instances.update_and_poll` | destructive | Update an instance, wait for the task to finish, and return the instance. Waits for the task to finish. |
 | `cloud.ip_ranges.list` | read | Returns the complete list of IPv4 and IPv6 address ranges that Cloud uses for outbound (egress) traffic. |
 | `cloud.k8s.clusters.create` | write | Create k8s cluster |
 | `cloud.k8s.clusters.create_and_poll` | write | Create a k8s cluster and poll for the result. |
@@ -428,10 +419,30 @@ date. Regenerate it with `UPDATE_SNAPSHOTS=1 uv run pytest tests/test_catalog.py
 | `cloud.networks.subnets.update` | write | Update subnet |
 | `cloud.networks.update` | write | Rename network and/or update network tags in a background task. |
 | `cloud.networks.update_and_poll` | write | Update network and poll for the result. |
-| `cloud.placement_groups.create` | write | Create an affinity or anti-affinity or soft-anti-affinity placement group |
-| `cloud.placement_groups.delete` | destructive | Delete a placement group by its ID. |
-| `cloud.placement_groups.get` | read | Retrieve a single placement group by its ID. |
-| `cloud.placement_groups.list` | read | List all placement groups in the specified project and region. |
+| `cloud.placement_groups.create` | write | Create an affinity, anti-affinity, soft-affinity or soft-anti-affinity placement group. |
+| `cloud.placement_groups.create_and_poll` | write | Create a placement group and wait for all tasks within one polling budget. |
+| `cloud.placement_groups.delete` | destructive | Returns the ID of the task performing the deletion. |
+| `cloud.placement_groups.delete_and_poll` | destructive | Delete a placement group and wait for all tasks within one polling budget. |
+| `cloud.placement_groups.get` | read | Returns a single placement group by ID; the region is resolved from the ID, so it is not part of the path. |
+| `cloud.placement_groups.list` | read | List a project's placement groups across all regions. |
+| `cloud.ports.convert` | destructive | Converts a port to a floating IP with the same address. |
+| `cloud.ports.convert_and_poll` | destructive | Convert a port to a floating IP, wait for the task to finish, and return the new floating IP. Waits for the task to finish. |
+| `cloud.ports.create` | write | A port reserves addresses on a network. |
+| `cloud.ports.create_and_poll` | write | Create a port, wait for the task to finish, and return the new port. Waits for the task to finish. |
+| `cloud.ports.delete` | destructive | Delete a port that no compute resource uses. |
+| `cloud.ports.delete_and_poll` | destructive | Delete a port and wait for the task to finish. Waits for the task to finish. |
+| `cloud.ports.get` | read | Get port |
+| `cloud.ports.list` | read | List a project's ports across all regions. |
+| `cloud.ports.update` | destructive | Updates port security, security groups, allowed address pairs, tags and IP assignments. |
+| `cloud.ports.update_and_poll` | destructive | Update a port, wait for the task to finish, and return the port. Waits for the task to finish. |
+| `cloud.pricing.baremetal.flavors.list` | read | Get the prices of the bare metal flavors that the client can use, in all regions. |
+| `cloud.pricing.baremetal.servers.get` | read | Get the price of an existing bare metal server. |
+| `cloud.pricing.baremetal.servers.preview` | read | Get the price of a bare metal server before you create it. |
+| `cloud.pricing.gpu.list` | read | Returns list prices for GPUs, bare metal and virtual, in EUR and USD. |
+| `cloud.pricing.instances.flavors.list` | read | Get the prices of the instance flavors that the client can use, in all regions. |
+| `cloud.pricing.instances.get` | read | Get the price of an existing instance. |
+| `cloud.pricing.instances.preview` | read | Get the price of an instance before you create it. |
+| `cloud.pricing.ports.preview` | read | Get the price of a port before you create it. |
 | `cloud.projects.create` | write | Create a new project for a client. |
 | `cloud.projects.delete` | destructive | Delete a project and all its associated cloud resources across all regions. |
 | `cloud.projects.get` | read | Retrieve detailed information about a specific project. |
@@ -465,18 +476,18 @@ date. Regenerate it with `UPDATE_SNAPSHOTS=1 uv run pytest tests/test_catalog.py
 | `cloud.registries.users.list` | read | List all users with access to the container registry. |
 | `cloud.registries.users.refresh_secret` | destructive | Generate a new secret for a specific registry user. |
 | `cloud.registries.users.update` | write | Update the configuration of a specific registry user. |
-| `cloud.reserved_fixed_ips.create` | write | Create a new reserved fixed IP with the specified configuration. |
+| `cloud.reserved_fixed_ips.create` | write | Use [POST /v1/projects/{`project_id`}/ports](#operation/GlobalPortListView.post) instead. |
 | `cloud.reserved_fixed_ips.create_and_poll` | write | Create a new reserved fixed IP with the specified configuration and poll for the result. |
-| `cloud.reserved_fixed_ips.delete` | destructive | Delete a specific reserved fixed IP and all its associated resources. |
+| `cloud.reserved_fixed_ips.delete` | destructive | Use [DELETE /v1/projects/{`project_id`}/ports/{`port_id`}](#operation/GlobalPortDetailView.delete) instead. |
 | `cloud.reserved_fixed_ips.delete_and_poll` | destructive | Delete a specific reserved fixed IP and all its associated resources and poll for the result. |
-| `cloud.reserved_fixed_ips.get` | read | Get detailed information about a specific reserved fixed IP. |
-| `cloud.reserved_fixed_ips.list` | read | List all reserved fixed IPs in the specified project and region. |
-| `cloud.reserved_fixed_ips.update` | destructive | Update the VIP status of a reserved fixed IP. |
-| `cloud.reserved_fixed_ips.vip.candidate_ports.list` | read | List all instance ports that are available for connecting to a VIP. |
-| `cloud.reserved_fixed_ips.vip.connected_ports.add` | write | Add instance ports to share a VIP. |
-| `cloud.reserved_fixed_ips.vip.connected_ports.list` | read | List all instance ports that share a VIP. |
-| `cloud.reserved_fixed_ips.vip.connected_ports.replace` | destructive | Replace the list of instance ports that share a VIP. |
-| `cloud.reserved_fixed_ips.vip.toggle` | destructive | Update the VIP status of a reserved fixed IP. |
+| `cloud.reserved_fixed_ips.get` | read | Use [GET /v1/projects/{`project_id`}/ports/{`port_id`}](#operation/GlobalPortDetailView.get) instead. |
+| `cloud.reserved_fixed_ips.list` | read | Use [GET /v1/projects/{`project_id`}/ports](#operation/GlobalPortListView.get) instead. |
+| `cloud.reserved_fixed_ips.update` | destructive | Use [PATCH /v1/projects/{`project_id`}/ports/{`port_id`}](#operation/GlobalPortDetailView.patch) instead. |
+| `cloud.reserved_fixed_ips.vip.candidate_ports.list` | read | Use [GET /v1/projects/{`project_id`}/ports](#operation/GlobalPortListView.get) with `?network_ids={network_id}&attached=true` instead. |
+| `cloud.reserved_fixed_ips.vip.connected_ports.add` | write | Use [PATCH /v1/projects/{`project_id`}/ports/{`port_id`}](#operation/GlobalPortDetailView.patch) instead. |
+| `cloud.reserved_fixed_ips.vip.connected_ports.list` | read | Use [GET /v1/projects/{`project_id`}/ports](#operation/GlobalPortListView.get) with `?network_ids={network_id}` instead. |
+| `cloud.reserved_fixed_ips.vip.connected_ports.replace` | destructive | Use [PATCH /v1/projects/{`project_id`}/ports/{`port_id`}](#operation/GlobalPortDetailView.patch) instead. |
+| `cloud.reserved_fixed_ips.vip.toggle` | destructive | Use [PATCH /v1/projects/{`project_id`}/ports/{`port_id`}](#operation/GlobalPortDetailView.patch) instead. |
 | `cloud.secrets.delete` | destructive | Delete secret |
 | `cloud.secrets.get` | read | Get secret |
 | `cloud.secrets.list` | read | List secrets |

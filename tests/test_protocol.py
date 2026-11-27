@@ -58,6 +58,7 @@ INSTANCES = {
         for n in range(3)
     ],
 }
+INSTANCES_PATH = f"/cloud/v1/projects/{PROJECT_ID}/instances"
 
 
 # ---------------------------------------------------------------- tool surface
@@ -216,17 +217,17 @@ async def test_unknown_tool_suggests_alternatives() -> None:
 async def test_call_tool_injects_default_project_and_region(
     api: respx.MockRouter,
 ) -> None:
-    route = api.get(f"/cloud/v1/instances/{PROJECT_ID}/{REGION_ID}").mock(
+    route = api.get(f"/cloud/v1/volumes/{PROJECT_ID}/{REGION_ID}").mock(
         return_value=httpx.Response(200, json=INSTANCES)
     )
     async with Client(make_server()) as client:
-        res = await client.call_tool("call_read_tool", {"name": "cloud.instances.list"})
+        res = await client.call_tool("call_read_tool", {"name": "cloud.volumes.list"})
     assert route.called
     assert data(res)["results"][0]["name"] == "vm-0"
 
 
 async def test_explicit_project_overrides_default(api: respx.MockRouter) -> None:
-    route = api.get("/cloud/v1/instances/999/5").mock(
+    route = api.get("/cloud/v1/projects/999/instances").mock(
         return_value=httpx.Response(200, json=INSTANCES)
     )
     async with Client(make_server()) as client:
@@ -234,36 +235,38 @@ async def test_explicit_project_overrides_default(api: respx.MockRouter) -> None
             "call_read_tool",
             {
                 "name": "cloud.instances.list",
-                "arguments": {"project_id": 999, "region_id": 5},
+                "arguments": {"project_id": 999, "region_ids": [5]},
             },
         )
     assert route.called
+    assert route.calls.last.request.url.params.get_list("region_ids") == ["5"]
 
 
 async def test_direct_tool_call(api: respx.MockRouter) -> None:
-    route = api.get(f"/cloud/v1/instances/{PROJECT_ID}/{REGION_ID}").mock(
+    route = api.get(INSTANCES_PATH).mock(
         return_value=httpx.Response(200, json=INSTANCES)
     )
     async with Client(make_server(Mode.DIRECT, tools="cloud.instances.*")) as client:
         res = await client.call_tool("cloud_instances_list", {"limit": 2})
     assert route.called
     assert route.calls.last.request.url.params["limit"] == "2"
+    assert "region_ids" not in route.calls.last.request.url.params
     assert data(res)["count"] == 3
 
 
 async def test_none_fields_are_dropped(api: respx.MockRouter) -> None:
-    api.get(f"/cloud/v1/instances/{PROJECT_ID}/{REGION_ID}").mock(
+    api.get(INSTANCES_PATH).mock(
         return_value=httpx.Response(
             200,
             json={
                 "count": 1,
-                "results": [{"id": "x", "name": "a", "task_state": None}],
+                "results": [{"id": "x", "name": "a", "placement_group_id": None}],
             },
         )
     )
     async with Client(make_server()) as client:
         res = await client.call_tool("call_read_tool", {"name": "cloud.instances.list"})
-    assert "task_state" not in text(res)
+    assert "placement_group_id" not in text(res)
 
 
 async def test_json_string_arguments_are_decoded(api: respx.MockRouter) -> None:
@@ -326,7 +329,7 @@ async def test_missing_required_argument_points_to_schema() -> None:
 async def test_api_errors_are_explained(
     api: respx.MockRouter, status: int, hint: str
 ) -> None:
-    api.get(re.compile(r"/cloud/v1/instances/.*")).mock(
+    api.get(f"{INSTANCES_PATH}/x").mock(
         return_value=httpx.Response(status, json={"message": "nope"})
     )
     async with Client(make_server()) as client:
@@ -344,9 +347,7 @@ async def test_large_results_are_truncated_with_a_hint(api: respx.MockRouter) ->
         "count": 500,
         "results": [{"id": f"i-{n}", "name": "x" * 200} for n in range(500)],
     }
-    api.get(f"/cloud/v1/instances/{PROJECT_ID}/{REGION_ID}").mock(
-        return_value=httpx.Response(200, json=big)
-    )
+    api.get(INSTANCES_PATH).mock(return_value=httpx.Response(200, json=big))
     async with Client(make_server(max_result_chars=5_000)) as client:
         res = await client.call_tool("call_read_tool", {"name": "cloud.instances.list"})
     out = data(res)
@@ -378,10 +379,8 @@ async def test_delete_without_body_returns_ok(api: respx.MockRouter) -> None:
 async def test_execute_code_runs_calls_in_parallel_and_filters(
     api: respx.MockRouter,
 ) -> None:
-    api.get(f"/cloud/v1/instances/{PROJECT_ID}/{REGION_ID}").mock(
-        return_value=httpx.Response(200, json=INSTANCES)
-    )
-    api.get(re.compile(r"/cloud/v1/instances/\d+/\d+/i-\d+$")).mock(
+    api.get(INSTANCES_PATH).mock(return_value=httpx.Response(200, json=INSTANCES))
+    api.get(re.compile(rf"{INSTANCES_PATH}/i-\d+$")).mock(
         side_effect=lambda req: httpx.Response(
             200,
             json={
@@ -538,7 +537,7 @@ async def test_sandbox_has_no_host_access(code: str) -> None:
 
 
 async def test_sandbox_api_errors_are_catchable(api: respx.MockRouter) -> None:
-    api.get(re.compile(r"/cloud/v1/instances/.*")).mock(
+    api.get(f"{INSTANCES_PATH}/nope").mock(
         return_value=httpx.Response(404, json={"message": "gone"})
     )
     code = """

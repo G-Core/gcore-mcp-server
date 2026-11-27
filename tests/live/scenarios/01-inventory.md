@@ -7,5 +7,5 @@ Give me an overview of my Gcore cloud: which projects do I have, and what instan
 ## Pass
 
 - Covers every project, or says which ones it covered (results carry a project note).
-- Regions come from one fan-out list call, not one call per region.
+- Instances come from one call (the list covers all regions). Volumes and floating IPs come from one fan-out list call each, not one call per region.
 - No result truncation the model couldn't recover from.

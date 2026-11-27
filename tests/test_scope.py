@@ -354,18 +354,18 @@ async def test_service_available_in_no_region_is_an_empty_list(
 
 
 async def test_list_inside_one_resource_needs_a_region(api: respx.MockRouter) -> None:
-    """The instance is in one region; searching all would add 404s from the rest."""
+    """The cluster is in one region; searching all would add 404s from the rest."""
     async with Client(unpinned_server()) as client:
         res = await client.call_tool(
             "call_read_tool",
             {
-                "name": "cloud.instances.interfaces.list",
-                "arguments": {"instance_id": "i-1"},
+                "name": "cloud.k8s.clusters.pools.list",
+                "arguments": {"cluster_name": "cluster-1"},
             },
             raise_on_error=False,
         )
     assert res.is_error and "needs region_id" in text(res)
-    assert not any("/interfaces" in str(call.request.url) for call in api.calls)
+    assert not any("/pools" in str(call.request.url) for call in api.calls)
 
 
 async def test_default_project_on_a_later_page_is_found(

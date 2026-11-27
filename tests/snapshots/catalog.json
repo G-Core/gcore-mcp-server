@@ -652,21 +652,44 @@
    "action"
   ]
  },
+ "cloud.baremetal.servers.action_and_poll": {
+  "access": "destructive",
+  "required": [
+   "server_id",
+   "action"
+  ]
+ },
+ "cloud.baremetal.servers.console.get": {
+  "access": "read",
+  "required": [
+   "server_id"
+  ]
+ },
  "cloud.baremetal.servers.create": {
   "access": "write",
   "required": [
-   "flavor",
-   "interfaces"
+   "flavor_name",
+   "image_id",
+   "interfaces",
+   "region_id"
   ]
  },
  "cloud.baremetal.servers.create_and_poll": {
   "access": "write",
   "required": [
-   "flavor",
-   "interfaces"
+   "flavor_name",
+   "image_id",
+   "interfaces",
+   "region_id"
   ]
  },
  "cloud.baremetal.servers.delete": {
+  "access": "destructive",
+  "required": [
+   "server_id"
+  ]
+ },
+ "cloud.baremetal.servers.delete_and_poll": {
   "access": "destructive",
   "required": [
    "server_id"
@@ -695,6 +718,12 @@
   ]
  },
  "cloud.baremetal.servers.update": {
+  "access": "destructive",
+  "required": [
+   "server_id"
+  ]
+ },
+ "cloud.baremetal.servers.update_and_poll": {
   "access": "destructive",
   "required": [
    "server_id"
@@ -1554,22 +1583,8 @@
    "action"
   ]
  },
- "cloud.instances.add_to_placement_group": {
-  "access": "write",
-  "required": [
-   "instance_id",
-   "servergroup_id"
-  ]
- },
- "cloud.instances.add_to_placement_group_and_poll": {
-  "access": "write",
-  "required": [
-   "instance_id",
-   "servergroup_id"
-  ]
- },
- "cloud.instances.assign_security_group": {
-  "access": "write",
+ "cloud.instances.console.get": {
+  "access": "read",
   "required": [
    "instance_id"
   ]
@@ -1577,17 +1592,19 @@
  "cloud.instances.create": {
   "access": "write",
   "required": [
-   "flavor",
+   "boot_volume_id",
+   "flavor_name",
    "interfaces",
-   "volumes"
+   "region_id"
   ]
  },
  "cloud.instances.create_and_poll": {
   "access": "write",
   "required": [
-   "flavor",
+   "boot_volume_id",
+   "flavor_name",
    "interfaces",
-   "volumes"
+   "region_id"
   ]
  },
  "cloud.instances.delete": {
@@ -1602,29 +1619,11 @@
    "instance_id"
   ]
  },
- "cloud.instances.disable_port_security": {
-  "access": "destructive",
-  "required": [
-   "port_id"
-  ]
- },
- "cloud.instances.enable_port_security": {
-  "access": "write",
-  "required": [
-   "port_id"
-  ]
- },
  "cloud.instances.flavors.list": {
   "access": "read",
   "required": []
  },
  "cloud.instances.get": {
-  "access": "read",
-  "required": [
-   "instance_id"
-  ]
- },
- "cloud.instances.get_console": {
   "access": "read",
   "required": [
    "instance_id"
@@ -1686,40 +1685,6 @@
    "url"
   ]
  },
- "cloud.instances.interfaces.attach": {
-  "access": "write",
-  "required": [
-   "instance_id"
-  ]
- },
- "cloud.instances.interfaces.attach_and_poll": {
-  "access": "write",
-  "required": [
-   "instance_id"
-  ]
- },
- "cloud.instances.interfaces.detach": {
-  "access": "destructive",
-  "required": [
-   "instance_id",
-   "ip_address",
-   "port_id"
-  ]
- },
- "cloud.instances.interfaces.detach_and_poll": {
-  "access": "destructive",
-  "required": [
-   "instance_id",
-   "ip_address",
-   "port_id"
-  ]
- },
- "cloud.instances.interfaces.list": {
-  "access": "read",
-  "required": [
-   "instance_id"
-  ]
- },
  "cloud.instances.list": {
   "access": "read",
   "required": []
@@ -1744,40 +1709,20 @@
    "instance_id"
   ]
  },
- "cloud.instances.remove_from_placement_group": {
-  "access": "destructive",
-  "required": [
-   "instance_id"
-  ]
- },
- "cloud.instances.remove_from_placement_group_and_poll": {
-  "access": "destructive",
-  "required": [
-   "instance_id"
-  ]
- },
- "cloud.instances.resize": {
-  "access": "destructive",
-  "required": [
-   "instance_id",
-   "flavor_id"
-  ]
- },
- "cloud.instances.resize_and_poll": {
-  "access": "destructive",
-  "required": [
-   "instance_id",
-   "flavor_id"
-  ]
- },
- "cloud.instances.unassign_security_group": {
-  "access": "destructive",
+ "cloud.instances.resize_flavors.list": {
+  "access": "read",
   "required": [
    "instance_id"
   ]
  },
  "cloud.instances.update": {
-  "access": "write",
+  "access": "destructive",
+  "required": [
+   "instance_id"
+  ]
+ },
+ "cloud.instances.update_and_poll": {
+  "access": "destructive",
   "required": [
    "instance_id"
   ]
@@ -2523,24 +2468,143 @@
   "access": "write",
   "required": [
    "name",
-   "policy"
+   "policy",
+   "region_id"
+  ]
+ },
+ "cloud.placement_groups.create_and_poll": {
+  "access": "write",
+  "required": [
+   "name",
+   "policy",
+   "region_id"
   ]
  },
  "cloud.placement_groups.delete": {
   "access": "destructive",
   "required": [
-   "group_id"
+   "placement_group_id"
+  ]
+ },
+ "cloud.placement_groups.delete_and_poll": {
+  "access": "destructive",
+  "required": [
+   "placement_group_id"
   ]
  },
  "cloud.placement_groups.get": {
   "access": "read",
   "required": [
-   "group_id"
+   "placement_group_id"
   ]
  },
  "cloud.placement_groups.list": {
   "access": "read",
   "required": []
+ },
+ "cloud.ports.convert": {
+  "access": "destructive",
+  "required": [
+   "port_id",
+   "target_type"
+  ]
+ },
+ "cloud.ports.convert_and_poll": {
+  "access": "destructive",
+  "required": [
+   "port_id",
+   "target_type"
+  ]
+ },
+ "cloud.ports.create": {
+  "access": "write",
+  "required": [
+   "region_id"
+  ]
+ },
+ "cloud.ports.create_and_poll": {
+  "access": "write",
+  "required": [
+   "region_id"
+  ]
+ },
+ "cloud.ports.delete": {
+  "access": "destructive",
+  "required": [
+   "port_id"
+  ]
+ },
+ "cloud.ports.delete_and_poll": {
+  "access": "destructive",
+  "required": [
+   "port_id"
+  ]
+ },
+ "cloud.ports.get": {
+  "access": "read",
+  "required": [
+   "port_id"
+  ]
+ },
+ "cloud.ports.list": {
+  "access": "read",
+  "required": []
+ },
+ "cloud.ports.update": {
+  "access": "destructive",
+  "required": [
+   "port_id"
+  ]
+ },
+ "cloud.ports.update_and_poll": {
+  "access": "destructive",
+  "required": [
+   "port_id"
+  ]
+ },
+ "cloud.pricing.baremetal.flavors.list": {
+  "access": "read",
+  "required": []
+ },
+ "cloud.pricing.baremetal.servers.get": {
+  "access": "read",
+  "required": [
+   "server_id"
+  ]
+ },
+ "cloud.pricing.baremetal.servers.preview": {
+  "access": "read",
+  "required": [
+   "flavor_name",
+   "region_id"
+  ]
+ },
+ "cloud.pricing.gpu.list": {
+  "access": "read",
+  "required": []
+ },
+ "cloud.pricing.instances.flavors.list": {
+  "access": "read",
+  "required": []
+ },
+ "cloud.pricing.instances.get": {
+  "access": "read",
+  "required": [
+   "instance_id"
+  ]
+ },
+ "cloud.pricing.instances.preview": {
+  "access": "read",
+  "required": [
+   "flavor_name",
+   "region_id"
+  ]
+ },
+ "cloud.pricing.ports.preview": {
+  "access": "read",
+  "required": [
+   "region_id"
+  ]
  },
  "cloud.projects.create": {
   "access": "write",

@@ -75,7 +75,7 @@ def test_direct_tool_names_are_unique() -> None:
 
 
 def test_project_and_region_are_optional_with_guidance() -> None:
-    entry = full_catalog().resolve("cloud.instances.list")
+    entry = full_catalog().resolve("cloud.volumes.list")
     assert entry is not None
     props = entry.input_schema["properties"]
     assert "project_id" not in entry.required_params
@@ -126,6 +126,61 @@ def test_poll_wrappers_follow_their_base_method() -> None:
     }
 
 
+GLOBAL_VIEW_CREATES = [
+    "cloud.baremetal.servers.create",
+    "cloud.baremetal.servers.create_and_poll",
+    "cloud.instances.create",
+    "cloud.instances.create_and_poll",
+    "cloud.placement_groups.create",
+    "cloud.placement_groups.create_and_poll",
+    "cloud.ports.create",
+    "cloud.ports.create_and_poll",
+]
+GLOBAL_VIEW_LISTS = [
+    "cloud.baremetal.servers.list",
+    "cloud.instances.list",
+    "cloud.placement_groups.list",
+    "cloud.ports.list",
+]
+GLOBAL_VIEW_SINGLES = [
+    "cloud.baremetal.servers.get",
+    "cloud.baremetal.servers.update_and_poll",
+    "cloud.instances.get",
+    "cloud.instances.update",
+    "cloud.instances.delete_and_poll",
+    "cloud.placement_groups.get",
+    "cloud.ports.get",
+    "cloud.ports.update",
+]
+
+
+@pytest.mark.parametrize("name", GLOBAL_VIEW_CREATES)
+def test_global_view_create_requires_a_region(name: str) -> None:
+    entry = full_catalog().resolve(name)
+    assert entry is not None and "region_id" in entry.required_params
+
+
+@pytest.mark.parametrize("name", GLOBAL_VIEW_CREATES)
+def test_global_view_create_never_gets_the_default_region(name: str) -> None:
+    entry = full_catalog().resolve(name)
+    assert entry is not None
+    assert scoped_path_params(entry.method, entry.name) == {"project_id"}
+
+
+@pytest.mark.parametrize("name", GLOBAL_VIEW_LISTS)
+def test_global_view_list_filters_by_region_ids(name: str) -> None:
+    entry = full_catalog().resolve(name)
+    assert entry is not None
+    props = entry.input_schema["properties"]
+    assert "region_ids" in props and "region_id" not in props
+
+
+@pytest.mark.parametrize("name", GLOBAL_VIEW_SINGLES)
+def test_global_view_operation_on_one_resource_takes_no_region(name: str) -> None:
+    entry = full_catalog().resolve(name)
+    assert entry is not None and "region_id" not in entry.input_schema["properties"]
+
+
 def test_argument_docs_reach_the_schema() -> None:
     entry = full_catalog().resolve("cloud.ssh_keys.create")
     assert entry is not None
@@ -143,8 +198,25 @@ def test_argument_docs_reach_the_schema() -> None:
         ("cloud.tasks.poll", Access.READ),
         ("cloud.ssh_keys.create", Access.WRITE),
         ("cloud.networks.create_and_poll", Access.WRITE),
-        ("cloud.instances.update", Access.WRITE),
         ("cdn.certificates.renew", Access.WRITE),
+        ("cloud.ports.create_and_poll", Access.WRITE),
+        ("cloud.placement_groups.create_and_poll", Access.WRITE),
+        ("cloud.instances.console.get", Access.READ),
+        ("cloud.instances.resize_flavors.list", Access.READ),
+        ("cloud.pricing.instances.preview", Access.READ),
+        ("cloud.pricing.ports.preview", Access.READ),
+        # Full port and volume lists detach what they leave out; a new flavor
+        # restarts the instance.
+        ("cloud.instances.update", Access.DESTRUCTIVE),
+        ("cloud.instances.update_and_poll", Access.DESTRUCTIVE),
+        # Replaces the whole address and security group sets.
+        ("cloud.ports.update", Access.DESTRUCTIVE),
+        ("cloud.ports.update_and_poll", Access.DESTRUCTIVE),
+        # Deletes the port to create a floating IP.
+        ("cloud.ports.convert", Access.DESTRUCTIVE),
+        ("cloud.ports.convert_and_poll", Access.DESTRUCTIVE),
+        ("cloud.ports.delete_and_poll", Access.DESTRUCTIVE),
+        ("cloud.placement_groups.delete_and_poll", Access.DESTRUCTIVE),
         # Power actions (stop, reboot, ...) behind one generic endpoint.
         ("cloud.instances.action", Access.DESTRUCTIVE),
         ("cloud.instances.action_and_poll", Access.DESTRUCTIVE),
@@ -186,24 +258,35 @@ def test_classification(name: str, expected: Access) -> None:
 
 
 def test_temporary_clients_are_not_exposed(monkeypatch: pytest.MonkeyPatch) -> None:
-    """The SDK's temporary regional bare metal client is for Terraform only."""
+    """The SDK's temporary regional clients are for Terraform only."""
     import gcore_mcp_server.catalog.catalog as catalog_module
     from gcore_mcp_server.catalog import Catalog
 
     def method() -> None:
-        """Get a bare metal server."""
+        """Get a server."""
 
-    names = [
-        "cloud.baremetal.servers.get",
+    kept = [
         "cloud.baremetal.servers.console.get",
+        "cloud.baremetal.servers.get",
+        "cloud.instances.get",
+    ]
+    names = [
+        *kept,
         "cloud.baremetal_regional.servers.get",
         "cloud.baremetal_regional.flavors.list",
+        "cloud.instances_regional.get",
+        "cloud.instances_regional.interfaces.list",
     ]
     monkeypatch.setattr(
         catalog_module, "iter_sdk_methods", lambda _client: ((n, method) for n in names)
     )
     catalog = Catalog.from_client(object())
-    assert [e.name for e in catalog.entries] == sorted(names[:2])
+    assert [e.name for e in catalog.entries] == kept
+
+
+def test_installed_sdk_exposes_no_temporary_client() -> None:
+    names = {e.name.split(".")[1] for e in full_catalog().entries}
+    assert not names & {"baremetal_regional", "instances_regional"}
 
 
 def test_no_delete_is_classified_as_safe() -> None:
@@ -230,10 +313,12 @@ READS_SENT_AS_POST = {
     "cloud.cost_reports.get_breakdown",
     "cloud.cost_reports.get_detailed",
     "cloud.databases.postgres.custom_configurations.validate",
-    "cloud.instances.metrics.list",
     "cloud.k8s.clusters.pools.check_quota",
     "cloud.load_balancers.metrics.list",
     "cloud.networks.routers.metrics.list",
+    "cloud.pricing.baremetal.servers.preview",
+    "cloud.pricing.instances.preview",
+    "cloud.pricing.ports.preview",
     "cloud.snapshot_schedules.estimate_max_usage",
     "cloud.usage_reports.get",
     "storage.statistics.get_usage_aggregated",
@@ -457,8 +542,10 @@ def test_operations_without_a_body_say_so() -> None:
 
 def test_region_merge_is_described_only_where_it_happens() -> None:
     catalog = full_catalog()
-    interfaces = catalog.resolve("cloud.instances.interfaces.list").returns
-    assert interfaces is not None and "without_region_id" not in interfaces
+    pools = catalog.resolve("cloud.k8s.clusters.pools.list").returns
+    assert pools is not None and "without_region_id" not in pools
+    instances = catalog.resolve("cloud.instances.list").returns
+    assert instances is not None and "without_region_id" not in instances
     projects = catalog.resolve("cloud.projects.list").returns
     assert projects is not None and "without_region_id" not in projects
 
