@@ -166,7 +166,10 @@ When a request doesn't say:
   they take the region from it, or the model asks you.
 
 To keep the server to one project and/or region, set `GCORE_CLOUD_PROJECT_ID`
-and/or `GCORE_CLOUD_REGION_ID`. If you deny `cloud.projects.list` or
+and/or `GCORE_CLOUD_REGION_ID`. The region pin applies to regional operations
+only. Instances, bare metal servers, placement groups and ports use the global
+view API: their lists cover every region, and a create needs an explicit
+region. If you deny `cloud.projects.list` or
 `cloud.regions.list` with `GCORE_DENY_TOOLS`, nothing is looked up for you: pin
 that value, or every call must name it.
 
@@ -388,7 +391,7 @@ a safe default off.
 | variable | default | meaning, and when to change it |
 |---|---|---|
 | `GCORE_API_KEY` | (required) | Gcore API key. Without it, tools are listed but every call fails with a clear error. For a hard read-only guarantee, use a token of a read-only user (see Safety). |
-| `GCORE_CLOUD_PROJECT_ID` / `GCORE_CLOUD_REGION_ID` | unset | Pin cloud calls to one project and/or region. Unset: the account's default project, and list calls search every region. Pin them when an agent should only touch one project or region. |
+| `GCORE_CLOUD_PROJECT_ID` / `GCORE_CLOUD_REGION_ID` | unset | Pin cloud calls to one project and/or region. Unset: the account's default project, and list calls search every region. Pin them when an agent should only touch one project or region. The region pin doesn't apply to global view operations (instances, bare metal servers, placement groups, ports). |
 | `GCORE_BASE_URL` | `https://api.gcore.com` | API endpoint. Change only for a non-production endpoint. |
 | `GCORE_WAIT_TIMEOUT` | `50` | Seconds a `*_and_poll` call waits for its task. A longer one (a load balancer takes ~90 s) returns `still_running` with its task id, to wait on with `cloud.tasks.poll` (bounded the same way), instead of the client timing out (many give up after 60 s) and the model starting it again. Raise it only if all your clients wait longer; `0` waits until done. |
 | `GCORE_POLLING_TIMEOUT_SECONDS` | `7200` | The SDK's own limit for one task poll. Rarely needed: `GCORE_WAIT_TIMEOUT` returns much sooner. |

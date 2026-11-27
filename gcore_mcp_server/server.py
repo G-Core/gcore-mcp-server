@@ -158,15 +158,33 @@ def build_instructions(
             "Destructive calls need it explicitly."
         )
     )
+    # Global view operations never use the pinned region: region_id is not a
+    # path parameter there, and the server doesn't fill in a body region_id.
+    global_ops = (
+        "Global operations (no optional region_id), such as cloud.instances, "
+        "cloud.baremetal.servers, cloud.placement_groups and cloud.ports, "
+        + (
+            "don't use the pin: lists return every region (region_ids="
+            f"[{region}] limits them to it), "
+            if region
+            else "cover every region: lists return all regions (filter with "
+            "region_ids), "
+        )
+        + "create needs an explicit region_id, and get, update, delete and "
+        "actions take no region."
+    )
     lines.append(
         "Cloud region: "
         + (
-            f"pinned to {region}; omit region_id to use it."
+            f"pinned to {region}; regional operations (optional region_id) use it "
+            "when region_id is omitted. "
             if region
-            else "omit region_id on list operations to search every region at once "
-            "(each item shows its region_id); other operations need region_id, "
-            "usually taken from the item being acted on."
+            else "regional operations have an optional region_id. Omit it on list "
+            "operations to search every region at once (each item shows its "
+            "region_id); other regional operations need it, usually taken from "
+            "the item being acted on. "
         )
+        + global_ops
     )
     if not policy.read_only:
         lines.append(

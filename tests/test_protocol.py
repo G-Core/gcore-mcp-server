@@ -177,6 +177,16 @@ async def test_instructions_mention_defaults_and_workflow() -> None:
     assert "only after they say yes" in mcp.instructions
 
 
+async def test_instructions_say_global_operations_ignore_the_pinned_region() -> None:
+    """A global list returns every region, and a global create gets no region."""
+    said = make_server().instructions
+    assert f"pinned to {REGION_ID}; regional operations" in said
+    assert "don't use the pin" in said
+    assert f"region_ids=[{REGION_ID}] limits them to it" in said
+    assert "create needs an explicit region_id" in said
+    assert "get, update, delete and actions take no region" in said
+
+
 # ---------------------------------------------------------------- discovery
 
 

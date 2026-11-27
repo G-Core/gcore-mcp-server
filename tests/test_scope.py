@@ -275,6 +275,10 @@ async def test_instructions_describe_the_unpinned_behaviour() -> None:
     mcp = unpinned_server()
     assert "account's default project" in mcp.instructions
     assert "search every region" in mcp.instructions
+    # Global view operations: one list covers every region, create names one.
+    assert "filter with region_ids" in mcp.instructions
+    assert "create needs an explicit region_id" in mcp.instructions
+    assert "get, update, delete and actions take no region" in mcp.instructions
 
 
 async def test_denied_lookups_are_not_used_to_fill_in_scope(

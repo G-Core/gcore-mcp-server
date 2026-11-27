@@ -62,8 +62,9 @@ These `cloud.instances` operations are gone. Use the replacement instead:
   requires it. This covers `cloud.instances.*`, `cloud.baremetal.servers.*`,
   `cloud.baremetal.flavors.list` and `cloud.placement_groups.*`. Lists cover
   every region; filter them with `region_ids`. The server never fills the
-  default region into a global `create` or `create_and_poll`. Instance and
-  bare metal `rebuild` and `images` stay regional.
+  default region into a global `create` or `create_and_poll`, and
+  `GCORE_CLOUD_REGION_ID` doesn't apply to global view operations. Instance
+  and bare metal `rebuild` and `images` stay regional.
 - **Instance and bare metal `create`** take `flavor_name`, `interfaces` with
   existing `port_id` values, and `boot_volume_id` (instances) or `image_id`
   (bare metal). `delete` chooses what to delete with `all_floating_ips`,
