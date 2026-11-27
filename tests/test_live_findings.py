@@ -381,6 +381,41 @@ async def test_a_task_within_the_wait_returns_the_resource(
     assert out["id"] == "vol-1" and "still_running" not in out
 
 
+async def test_a_port_conversion_that_outlasts_the_wait_points_to_the_floating_ip(
+    api: respx.MockRouter,
+) -> None:
+    """The conversion deletes the port, so cloud.ports.get would return 404."""
+    api.post(re.compile(r"/cloud/v1/projects/\d+/ports/port-1/convert$")).mock(
+        return_value=httpx.Response(200, json={"tasks": ["task-2"]})
+    )
+    api.get(re.compile(r"/cloud/v1/tasks/task-2$")).mock(
+        return_value=httpx.Response(
+            200,
+            json={
+                "id": "task-2",
+                "state": "RUNNING",
+                "task_type": "convert_port",
+                "created_on": "2026-11-05T12:00:00",
+            },
+        )
+    )
+    server = make_server(wait_secs=0.3, policy=SafetyPolicy(confirm=ConfirmMode.NONE))
+    async with Client(server) as client:
+        out = data(
+            await client.call_tool(
+                "call_destructive_tool",
+                {
+                    "name": "cloud.ports.convert_and_poll",
+                    "arguments": {"port_id": "port-1", "target_type": "floating_ip"},
+                },
+            )
+        )
+    assert out["still_running"] is True and out["tasks"] == ["task-2"]
+    assert "cloud.floating_ips.get" in out["hint"]
+    assert "created_resources.floatingips" in out["hint"]
+    assert "cloud.ports.get" not in out["hint"]
+
+
 def test_instructions_explain_still_running() -> None:
     said = make_server().instructions or ""
     assert "still_running" in said and "cloud.tasks.poll" in said
