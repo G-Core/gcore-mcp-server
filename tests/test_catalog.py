@@ -215,19 +215,29 @@ def test_argument_docs_reach_the_schema() -> None:
         ("cloud.ports.convert_and_poll", Access.DESTRUCTIVE),
         ("cloud.ports.delete_and_poll", Access.DESTRUCTIVE),
         ("cloud.placement_groups.delete_and_poll", Access.DESTRUCTIVE),
-        # Power actions lose no data (override, incl. _and_poll).
+        # Power actions interrupt a server but lose nothing.
         ("cloud.instances.action", Access.WRITE),
         ("cloud.instances.action_and_poll", Access.WRITE),
         ("cloud.baremetal.servers.action", Access.WRITE),
-        # GPU cluster actions include resize, which deletes servers.
+        ("cloud.gpu_baremetal.clusters.action", Access.WRITE),
+        ("cloud.gpu_baremetal.clusters.reboot_all_servers", Access.WRITE),
+        ("cloud.gpu_baremetal.clusters.servers.powercycle", Access.WRITE),
+        # Its resize action deletes servers with their local storage.
         ("cloud.gpu_virtual.clusters.action_and_poll", Access.DESTRUCTIVE),
+        ("cloud.gpu_baremetal.clusters.resize", Access.DESTRUCTIVE),
+        ("cloud.gpu_baremetal.clusters.resize_and_poll", Access.DESTRUCTIVE),
+        # Kubernetes nodes keep no state, so scaling down loses nothing.
+        ("cloud.k8s.clusters.pools.resize", Access.WRITE),
+        ("cloud.k8s.clusters.upgrade", Access.WRITE),
+        ("cloud.volumes.resize", Access.WRITE),
         # Re-images every server despite the mild verb (override, incl. _and_poll).
         ("cloud.gpu_baremetal.clusters.apply_settings", Access.DESTRUCTIVE),
-        ("cloud.reserved_fixed_ips.update", Access.DESTRUCTIVE),
+        ("cloud.reserved_fixed_ips.update", Access.WRITE),
+        # Disabling deletes the signing keys.
         ("dns.zones.dnssec.update", Access.DESTRUCTIVE),
-        # port_id: null disconnects it, like the destructive unassign.
-        ("cloud.floating_ips.update", Access.DESTRUCTIVE),
-        ("cloud.floating_ips.update_and_poll", Access.DESTRUCTIVE),
+        ("cloud.floating_ips.update", Access.WRITE),
+        ("cloud.floating_ips.update_and_poll", Access.WRITE),
+        ("cloud.floating_ips.unassign", Access.WRITE),
         ("cloud.baremetal.servers.update", Access.WRITE),
         ("cloud.baremetal.servers.update_and_poll", Access.WRITE),
         ("cloud.baremetal.servers.action_and_poll", Access.WRITE),
@@ -241,14 +251,15 @@ def test_argument_docs_reach_the_schema() -> None:
         ("cloud.instances.delete_and_poll", Access.DESTRUCTIVE),
         # Cache only: the origin keeps the data; deploys need it.
         ("cdn.cdn_resources.purge", Access.WRITE),
-        ("cloud.volumes.detach_from_instance", Access.DESTRUCTIVE),
+        ("cloud.volumes.detach_from_instance", Access.WRITE),
+        ("cloud.volumes.revert_to_last_snapshot", Access.DESTRUCTIVE),
         ("dns.zones.replace", Access.DESTRUCTIVE),
-        ("waap.domains.firewall_rules.toggle", Access.DESTRUCTIVE),
+        ("dns.zones.disable", Access.WRITE),
+        ("waap.domains.firewall_rules.toggle", Access.WRITE),
         (
             "cloud.databases.postgres.clusters.user_credentials.regenerate",
             Access.DESTRUCTIVE,
         ),
-        ("cloud.gpu_baremetal.clusters.reboot_all_servers", Access.DESTRUCTIVE),
     ],
 )
 def test_classification(name: str, expected: Access) -> None:

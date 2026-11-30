@@ -221,7 +221,7 @@ async def test_an_explicit_null_reaches_the_api(api: respx.MockRouter) -> None:
     server = make_server(policy=SafetyPolicy(confirm=ConfirmMode.NONE))
     async with Client(server) as client:
         await client.call_tool(
-            "call_destructive_tool",
+            "call_write_tool",
             {
                 "name": "cloud.floating_ips.update",
                 "arguments": {"floating_ip_id": "fip1", "port_id": None},
@@ -238,7 +238,7 @@ async def test_omitted_arguments_are_still_not_sent(api: respx.MockRouter) -> No
     server = make_server(policy=SafetyPolicy(confirm=ConfirmMode.NONE))
     async with Client(server) as client:
         await client.call_tool(
-            "call_destructive_tool",
+            "call_write_tool",
             {
                 "name": "cloud.floating_ips.update",
                 "arguments": {"floating_ip_id": "fip1", "port_id": "p1"},

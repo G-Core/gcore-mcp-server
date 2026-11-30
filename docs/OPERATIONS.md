@@ -6,9 +6,9 @@ Every operation of the `gcore` Python SDK v0.65.0 that this server exposes:
 patterns").
 
 The access class decides what needs approval and what read-only mode allows:
-**read** (no side effects), **write** (creates or changes something) and
-**destructive** (deletes, overwrites, interrupts or weakens something; needs
-approval by default).
+**read** (no side effects), **write** (creates or changes something, including
+power actions, detach and resize) and **destructive** (deletes or overwrites
+something you can't get back; needs approval by default).
 
 To check a pattern, run `gcore-mcp-server --list 'cloud.volumes.*'`.
 
@@ -102,7 +102,7 @@ date. Regenerate it with `UPDATE_SNAPSHOTS=1 uv run pytest tests/test_catalog.py
 | `cdn.presets.applied.get_objects` | read | Get the list of objects the preset is currently applied to. |
 | `cdn.presets.applied.get_resource_preset` | read | Get the preset applied to a CDN resource and the list of resource fields managed by the preset. |
 | `cdn.presets.applied.get_rule_preset` | read | Get the preset applied to a rule and the list of rule fields managed by the preset. |
-| `cdn.presets.applied.unapply` | destructive | Unapply the preset from the object. |
+| `cdn.presets.applied.unapply` | write | Unapply the preset from the object. |
 | `cdn.presets.get` | read | Get information about a preset. |
 | `cdn.presets.list` | read | Get the list of presets available to your account. |
 | `cdn.rule_templates.create` | write | Create rule template |
@@ -168,8 +168,8 @@ date. Regenerate it with `UPDATE_SNAPSHOTS=1 uv run pytest tests/test_catalog.py
 | `cloud.file_shares.delete_and_poll` | destructive | Delete file share and poll for the result. |
 | `cloud.file_shares.get` | read | Get file share |
 | `cloud.file_shares.list` | read | List file shares |
-| `cloud.file_shares.resize` | destructive | Resize file share |
-| `cloud.file_shares.resize_and_poll` | destructive | Resize file share and poll for the result. |
+| `cloud.file_shares.resize` | write | Resize file share |
+| `cloud.file_shares.resize_and_poll` | write | Resize file share and poll for the result. |
 | `cloud.file_shares.update` | write | Rename file share, update tags or set share specific properties |
 | `cloud.file_shares.update_and_poll` | write | Rename file share, update tags or set share specific properties. Waits for the task to finish. |
 | `cloud.floating_ips.assign` | write | Assign floating IP to instance or loadbalancer. |
@@ -179,11 +179,11 @@ date. Regenerate it with `UPDATE_SNAPSHOTS=1 uv run pytest tests/test_catalog.py
 | `cloud.floating_ips.delete_and_poll` | destructive | Delete floating IP and poll for the result. |
 | `cloud.floating_ips.get` | read | Get floating IP |
 | `cloud.floating_ips.list` | read | List floating IPs |
-| `cloud.floating_ips.unassign` | destructive | **Deprecated**: Use `PATCH /v2/floatingips/{project_id}/{region_id}/{floating_ip_id}` instead. |
-| `cloud.floating_ips.update` | destructive | This endpoint updates the association and tags of an existing Floating IP. |
-| `cloud.floating_ips.update_and_poll` | destructive | Update floating IP and poll for the result. |
-| `cloud.gpu_baremetal.clusters.action` | destructive | Immediately perform a specific action on all instances in baremetal GPU cluster. |
-| `cloud.gpu_baremetal.clusters.action_and_poll` | destructive | Perform an action on a bare metal GPU cluster and poll for the result. |
+| `cloud.floating_ips.unassign` | write | **Deprecated**: Use `PATCH /v2/floatingips/{project_id}/{region_id}/{floating_ip_id}` instead. |
+| `cloud.floating_ips.update` | write | This endpoint updates the association and tags of an existing Floating IP. |
+| `cloud.floating_ips.update_and_poll` | write | Update floating IP and poll for the result. |
+| `cloud.gpu_baremetal.clusters.action` | write | Immediately perform a specific action on all instances in baremetal GPU cluster. |
+| `cloud.gpu_baremetal.clusters.action_and_poll` | write | Perform an action on a bare metal GPU cluster and poll for the result. |
 | `cloud.gpu_baremetal.clusters.apply_settings` | destructive | Apply updated server settings to all servers in a bare metal GPU cluster. |
 | `cloud.gpu_baremetal.clusters.apply_settings_and_poll` | destructive | Apply the cluster's server settings to all of its servers and poll for the result. |
 | `cloud.gpu_baremetal.clusters.create` | write | Create a new bare metal GPU cluster with the specified configuration. |
@@ -199,11 +199,11 @@ date. Regenerate it with `UPDATE_SNAPSHOTS=1 uv run pytest tests/test_catalog.py
 | `cloud.gpu_baremetal.clusters.images.upload` | write | Upload new bare metal GPU image |
 | `cloud.gpu_baremetal.clusters.images.upload_and_poll` | write | Upload a new bare metal GPU image and wait for the upload to complete. Waits for the task to finish. |
 | `cloud.gpu_baremetal.clusters.interfaces.attach` | write | Attach interface to bare metal GPU cluster server. |
-| `cloud.gpu_baremetal.clusters.interfaces.detach` | destructive | Detach interface from bare metal GPU cluster server. |
+| `cloud.gpu_baremetal.clusters.interfaces.detach` | write | Detach interface from bare metal GPU cluster server. |
 | `cloud.gpu_baremetal.clusters.interfaces.list` | read | Retrieve a list of network interfaces attached to the GPU cluster servers. |
 | `cloud.gpu_baremetal.clusters.list` | read | List all bare metal GPU clusters in the specified project and region. |
-| `cloud.gpu_baremetal.clusters.powercycle_all_servers` | destructive | Please use the `/v3/gpu/baremetal/{project_id}/{region_id}/clusters/{cluster_id}/action` instead. |
-| `cloud.gpu_baremetal.clusters.reboot_all_servers` | destructive | Please use the `/v3/gpu/baremetal/{project_id}/{region_id}/clusters/{cluster_id}/action` instead. |
+| `cloud.gpu_baremetal.clusters.powercycle_all_servers` | write | Please use the `/v3/gpu/baremetal/{project_id}/{region_id}/clusters/{cluster_id}/action` instead. |
+| `cloud.gpu_baremetal.clusters.reboot_all_servers` | write | Please use the `/v3/gpu/baremetal/{project_id}/{region_id}/clusters/{cluster_id}/action` instead. |
 | `cloud.gpu_baremetal.clusters.rebuild` | destructive | Use `POST /v3/gpu/baremetal/{project_id}/{region_id}/clusters/{cluster_id}/apply_settings` instead. |
 | `cloud.gpu_baremetal.clusters.rebuild_and_poll` | destructive | Rebuild a bare metal GPU cluster and poll for the result. |
 | `cloud.gpu_baremetal.clusters.resize` | destructive | Change the number of nodes in a GPU cluster. |
@@ -214,8 +214,8 @@ date. Regenerate it with `UPDATE_SNAPSHOTS=1 uv run pytest tests/test_catalog.py
 | `cloud.gpu_baremetal.clusters.servers.delete_and_poll` | destructive | Delete a bare metal GPU server from cluster and poll for the result. |
 | `cloud.gpu_baremetal.clusters.servers.get_console` | read | Get bare metal GPU cluster server console URL |
 | `cloud.gpu_baremetal.clusters.servers.list` | read | List all servers in a bare metal GPU cluster. |
-| `cloud.gpu_baremetal.clusters.servers.powercycle` | destructive | Stops and then starts the server, performing a hard reboot. |
-| `cloud.gpu_baremetal.clusters.servers.reboot` | destructive | Reboot one bare metal GPU cluster server |
+| `cloud.gpu_baremetal.clusters.servers.powercycle` | write | Stops and then starts the server, performing a hard reboot. |
+| `cloud.gpu_baremetal.clusters.servers.reboot` | write | Reboot one bare metal GPU cluster server |
 | `cloud.gpu_baremetal.clusters.servers.rebuild` | destructive | Rebuild a single server in a bare metal GPU cluster with a chosen image, user data, and SSH key. |
 | `cloud.gpu_baremetal.clusters.servers.rebuild_and_poll` | destructive | Rebuild a bare metal GPU cluster server and poll for the result. |
 | `cloud.gpu_baremetal.clusters.servers.replace` | destructive | Delete a server from the cluster and provision a new one in its place, maintaining the cluster size. |
@@ -263,7 +263,7 @@ date. Regenerate it with `UPDATE_SNAPSHOTS=1 uv run pytest tests/test_catalog.py
 | `cloud.inference.deployments.list` | read | List inference deployments |
 | `cloud.inference.deployments.logs.list` | read | Get inference deployment logs |
 | `cloud.inference.deployments.start` | write | This operation initializes an inference deployment after it was stopped, making it available to handle inference requests again. |
-| `cloud.inference.deployments.stop` | destructive | This operation shuts down an inference deployment, making it unavailable for handling requests. |
+| `cloud.inference.deployments.stop` | write | This operation shuts down an inference deployment, making it unavailable for handling requests. |
 | `cloud.inference.deployments.update` | write | Update inference deployment |
 | `cloud.inference.deployments.update_and_poll` | write | Update inference deployment and poll for the result. |
 | `cloud.inference.flavors.get` | read | Get inference flavor |
@@ -326,21 +326,21 @@ date. Regenerate it with `UPDATE_SNAPSHOTS=1 uv run pytest tests/test_catalog.py
 | `cloud.k8s.clusters.pools.list` | read | List k8s cluster pools |
 | `cloud.k8s.clusters.pools.nodes.delete` | destructive | After deletion, the node will be automatically recreated to maintain the desired pool size. |
 | `cloud.k8s.clusters.pools.nodes.list` | read | List k8s cluster pool nodes |
-| `cloud.k8s.clusters.pools.resize` | destructive | Resize k8s cluster pool |
-| `cloud.k8s.clusters.pools.resize_and_poll` | destructive | Resize a k8s cluster pool and poll for the result. |
+| `cloud.k8s.clusters.pools.resize` | write | Resize k8s cluster pool |
+| `cloud.k8s.clusters.pools.resize_and_poll` | write | Resize a k8s cluster pool and poll for the result. |
 | `cloud.k8s.clusters.pools.update` | write | Update k8s cluster pool |
 | `cloud.k8s.clusters.update` | write | Update k8s cluster |
 | `cloud.k8s.clusters.update_and_poll` | write | Update a k8s cluster and poll for the result. |
-| `cloud.k8s.clusters.upgrade` | destructive | Upgrade k8s cluster |
-| `cloud.k8s.clusters.upgrade_and_poll` | destructive | Upgrade a k8s cluster and poll for the result. |
+| `cloud.k8s.clusters.upgrade` | write | Upgrade k8s cluster |
+| `cloud.k8s.clusters.upgrade_and_poll` | write | Upgrade a k8s cluster and poll for the result. |
 | `cloud.k8s.flavors.list` | read | Retrieve a list of flavors for k8s pool. |
 | `cloud.k8s.list_versions` | read | List available k8s cluster versions for creation |
 | `cloud.load_balancers.create` | write | Create load balancer |
 | `cloud.load_balancers.create_and_poll` | write | Create load balancer. Waits for the task to finish. |
 | `cloud.load_balancers.delete` | destructive | Delete load balancer |
 | `cloud.load_balancers.delete_and_poll` | destructive | Delete load balancer and poll for the result. |
-| `cloud.load_balancers.failover` | destructive | Failover load balancer |
-| `cloud.load_balancers.failover_and_poll` | destructive | Failover load balancer and poll for the result. |
+| `cloud.load_balancers.failover` | write | Failover load balancer |
+| `cloud.load_balancers.failover_and_poll` | write | Failover load balancer and poll for the result. |
 | `cloud.load_balancers.flavors.list` | read | Retrieve a list of load balancer flavors. |
 | `cloud.load_balancers.get` | read | Get load balancer |
 | `cloud.load_balancers.l7_policies.create` | write | Create load balancer L7 policy |
@@ -391,8 +391,8 @@ date. Regenerate it with `UPDATE_SNAPSHOTS=1 uv run pytest tests/test_catalog.py
 | `cloud.load_balancers.pools.members.update_and_poll` | write | Update pool member and poll for the result. |
 | `cloud.load_balancers.pools.update` | write | Updates the specified load balancer pool with the provided changes. |
 | `cloud.load_balancers.pools.update_and_poll` | write | Update pool and poll for the result. |
-| `cloud.load_balancers.resize` | destructive | Resize load balancer |
-| `cloud.load_balancers.resize_and_poll` | destructive | Resize load balancer and poll for the result. |
+| `cloud.load_balancers.resize` | write | Resize load balancer |
+| `cloud.load_balancers.resize_and_poll` | write | Resize load balancer and poll for the result. |
 | `cloud.load_balancers.statuses.get` | read | Get load balancer status |
 | `cloud.load_balancers.statuses.list` | read | List load balancers statuses |
 | `cloud.load_balancers.update` | write | Rename load balancer, activate/deactivate logging, update preferred connectivity type and/or modify load balancer tags. |
@@ -405,7 +405,7 @@ date. Regenerate it with `UPDATE_SNAPSHOTS=1 uv run pytest tests/test_catalog.py
 | `cloud.networks.routers.attach_subnet` | write | Attach a subnet to an existing router. |
 | `cloud.networks.routers.create` | write | Create a new router with the specified configuration. |
 | `cloud.networks.routers.delete` | destructive | Delete a specific router and all its associated resources. |
-| `cloud.networks.routers.detach_subnet` | destructive | Detach a subnet from an existing router. |
+| `cloud.networks.routers.detach_subnet` | write | Detach a subnet from an existing router. |
 | `cloud.networks.routers.get` | read | Get detailed information about a specific router. |
 | `cloud.networks.routers.list` | read | List all routers in the specified project and region. |
 | `cloud.networks.routers.metrics.list` | read | Get the network traffic of each router interface, in bits and packets per second. |
@@ -468,7 +468,7 @@ date. Regenerate it with `UPDATE_SNAPSHOTS=1 uv run pytest tests/test_catalog.py
 | `cloud.registries.list` | read | List all container registries in the specified project and region. |
 | `cloud.registries.repositories.delete` | destructive | Delete a specific repository from the container registry. |
 | `cloud.registries.repositories.list` | read | List all repositories in the container registry. |
-| `cloud.registries.resize` | destructive | Update the size of a container registry. |
+| `cloud.registries.resize` | write | Update the size of a container registry. |
 | `cloud.registries.tags.delete` | destructive | Delete a specific tag from an artifact. |
 | `cloud.registries.users.create` | write | Create a new user for accessing the container registry. |
 | `cloud.registries.users.create_multiple` | write | Create multiple users for accessing the container registry in a single request. |
@@ -482,12 +482,12 @@ date. Regenerate it with `UPDATE_SNAPSHOTS=1 uv run pytest tests/test_catalog.py
 | `cloud.reserved_fixed_ips.delete_and_poll` | destructive | Delete a specific reserved fixed IP and all its associated resources and poll for the result. |
 | `cloud.reserved_fixed_ips.get` | read | Use [GET /v1/projects/{`project_id`}/ports/{`port_id`}](#operation/GlobalPortDetailView.get) instead. |
 | `cloud.reserved_fixed_ips.list` | read | Use [GET /v1/projects/{`project_id`}/ports](#operation/GlobalPortListView.get) instead. |
-| `cloud.reserved_fixed_ips.update` | destructive | Use [PATCH /v1/projects/{`project_id`}/ports/{`port_id`}](#operation/GlobalPortDetailView.patch) instead. |
+| `cloud.reserved_fixed_ips.update` | write | Use [PATCH /v1/projects/{`project_id`}/ports/{`port_id`}](#operation/GlobalPortDetailView.patch) instead. |
 | `cloud.reserved_fixed_ips.vip.candidate_ports.list` | read | Use [GET /v1/projects/{`project_id`}/ports](#operation/GlobalPortListView.get) with `?network_ids={network_id}&attached=true` instead. |
 | `cloud.reserved_fixed_ips.vip.connected_ports.add` | write | Use [PATCH /v1/projects/{`project_id`}/ports/{`port_id`}](#operation/GlobalPortDetailView.patch) instead. |
 | `cloud.reserved_fixed_ips.vip.connected_ports.list` | read | Use [GET /v1/projects/{`project_id`}/ports](#operation/GlobalPortListView.get) with `?network_ids={network_id}` instead. |
 | `cloud.reserved_fixed_ips.vip.connected_ports.replace` | destructive | Use [PATCH /v1/projects/{`project_id`}/ports/{`port_id`}](#operation/GlobalPortDetailView.patch) instead. |
-| `cloud.reserved_fixed_ips.vip.toggle` | destructive | Use [PATCH /v1/projects/{`project_id`}/ports/{`port_id`}](#operation/GlobalPortDetailView.patch) instead. |
+| `cloud.reserved_fixed_ips.vip.toggle` | write | Use [PATCH /v1/projects/{`project_id`}/ports/{`port_id`}](#operation/GlobalPortDetailView.patch) instead. |
 | `cloud.secrets.delete` | destructive | Delete secret |
 | `cloud.secrets.get` | read | Get secret |
 | `cloud.secrets.list` | read | List secrets |
@@ -545,12 +545,12 @@ date. Regenerate it with `UPDATE_SNAPSHOTS=1 uv run pytest tests/test_catalog.py
 | `cloud.volumes.create_and_poll` | write | Create a new volume in the project and region and poll for the result. |
 | `cloud.volumes.delete` | destructive | Delete a volume and all its snapshots. |
 | `cloud.volumes.delete_and_poll` | destructive | Delete a volume and all its snapshots and poll for the result. |
-| `cloud.volumes.detach_from_instance` | destructive | Detach the volume from instance |
-| `cloud.volumes.detach_from_instance_and_poll` | destructive | Detach the volume from instance and poll for the result. |
+| `cloud.volumes.detach_from_instance` | write | Detach the volume from instance |
+| `cloud.volumes.detach_from_instance_and_poll` | write | Detach the volume from instance and poll for the result. |
 | `cloud.volumes.get` | read | Retrieve detailed information about a specific volume. |
 | `cloud.volumes.list` | read | Retrieve a list of volumes in the project and region. |
-| `cloud.volumes.resize` | destructive | Increase the size of a volume. |
-| `cloud.volumes.resize_and_poll` | destructive | Increase the size of a volume and poll for the result. |
+| `cloud.volumes.resize` | write | Increase the size of a volume. |
+| `cloud.volumes.resize_and_poll` | write | Increase the size of a volume and poll for the result. |
 | `cloud.volumes.revert_to_last_snapshot` | destructive | Revert a volume to its last snapshot. |
 | `cloud.volumes.types.list` | read | Returns the capabilities and the QoS profile of each volume type, sorted by name. |
 | `cloud.volumes.update` | write | Rename a volume or update tags |
@@ -578,7 +578,7 @@ date. Regenerate it with `UPDATE_SNAPSHOTS=1 uv run pytest tests/test_catalog.py
 | `dns.zones.check_delegation_status` | read | Returns delegation status for specified domain name. |
 | `dns.zones.create` | write | Add DNS zone. |
 | `dns.zones.delete` | destructive | Delete DNS zone and its records and raws. |
-| `dns.zones.disable` | destructive | Disable DNS zone. |
+| `dns.zones.disable` | write | Disable DNS zone. |
 | `dns.zones.dnssec.get` | read | Get DNSSEC DS for a DNS zone. |
 | `dns.zones.dnssec.update` | destructive | Enable or disable DNSSEC for a DNS zone. |
 | `dns.zones.enable` | write | Enable DNS zone. |
@@ -651,7 +651,7 @@ date. Regenerate it with `UPDATE_SNAPSHOTS=1 uv run pytest tests/test_catalog.py
 | operation | access | summary |
 |---|---|---|
 | `security.bgp_announces.list` | read | List BGP announces with optional filtering by site, origin, announcement status, and client. |
-| `security.bgp_announces.toggle` | destructive | Enable or disable BGP announces for a client. |
+| `security.bgp_announces.toggle` | write | Enable or disable BGP announces for a client. |
 | `security.events.get` | read | Event Log Detail View |
 | `security.events.list` | read | Event Logs Clients View |
 | `security.profile_templates.list` | read | Get list of profile templates. |
@@ -697,7 +697,7 @@ date. Regenerate it with `UPDATE_SNAPSHOTS=1 uv run pytest tests/test_catalog.py
 
 | operation | access | summary |
 |---|---|---|
-| `streaming.ai_tasks.cancel` | destructive | Stopping a previously launched AI-task without waiting for it to be fully completed. |
+| `streaming.ai_tasks.cancel` | write | Stopping a previously launched AI-task without waiting for it to be fully completed. |
 | `streaming.ai_tasks.create` | write | Creating an AI task. |
 | `streaming.ai_tasks.get` | read | This is the single method to check the execution status of an AI task, and obtain the result of any type of AI task. |
 | `streaming.ai_tasks.get_ai_settings` | read | The method for revealing basic information and advanced underlying settings that are used when performing AI-tasks. |
@@ -769,7 +769,7 @@ date. Regenerate it with `UPDATE_SNAPSHOTS=1 uv run pytest tests/test_catalog.py
 | `streaming.streams.overlays.update` | write | Updates overlay settings |
 | `streaming.streams.overlays.update_multiple` | write | Updates settings for set of overlays |
 | `streaming.streams.start_recording` | write | Start recording a stream. |
-| `streaming.streams.stop_recording` | destructive | Stop recording a stream. |
+| `streaming.streams.stop_recording` | write | Stop recording a stream. |
 | `streaming.streams.update` | write | Updates stream settings |
 | `streaming.videos.create` | write | Use this method to create a new video entity. |
 | `streaming.videos.create_multiple` | write | Mass upload of your videos. |
@@ -807,7 +807,7 @@ date. Regenerate it with `UPDATE_SNAPSHOTS=1 uv run pytest tests/test_catalog.py
 | `waap.domains.advanced_rules.delete` | destructive | Delete advanced rule |
 | `waap.domains.advanced_rules.get` | read | Retrieve a specific advanced rule assigned to a domain |
 | `waap.domains.advanced_rules.list` | read | Retrieve a list of advanced rules assigned to a domain, offering filter, ordering, and pagination capabilities |
-| `waap.domains.advanced_rules.toggle` | destructive | Toggle advanced rule |
+| `waap.domains.advanced_rules.toggle` | write | Toggle advanced rule |
 | `waap.domains.advanced_rules.update` | write | Only properties present in the request will be updated |
 | `waap.domains.api_discovery.openapi.scan` | write | Scan an API description file hosted online. |
 | `waap.domains.api_discovery.openapi.upload` | write | An API description file must adhere to the OpenAPI specification and be written in YAML or JSON format. |
@@ -826,7 +826,7 @@ date. Regenerate it with `UPDATE_SNAPSHOTS=1 uv run pytest tests/test_catalog.py
 | `waap.domains.custom_rules.delete_multiple` | destructive | Delete multiple custom WAAP rules |
 | `waap.domains.custom_rules.get` | read | Extracts a specific custom rule assigned to a domain |
 | `waap.domains.custom_rules.list` | read | Extracts a list of custom rules assigned to a domain, offering filter, ordering, and pagination capabilities |
-| `waap.domains.custom_rules.toggle` | destructive | Toggle custom rule |
+| `waap.domains.custom_rules.toggle` | write | Toggle custom rule |
 | `waap.domains.custom_rules.update` | write | Only properties present in the request will be updated |
 | `waap.domains.delete` | destructive | Delete an inactive domain by ID. |
 | `waap.domains.firewall_rules.create` | write | Create firewall rule |
@@ -834,7 +834,7 @@ date. Regenerate it with `UPDATE_SNAPSHOTS=1 uv run pytest tests/test_catalog.py
 | `waap.domains.firewall_rules.delete_multiple` | destructive | Delete multiple WAAP firewall rules |
 | `waap.domains.firewall_rules.get` | read | Extracts a specific firewall rule assigned to a domain |
 | `waap.domains.firewall_rules.list` | read | Extracts a list of firewall rules assigned to a domain, offering filter, ordering, and pagination capabilities |
-| `waap.domains.firewall_rules.toggle` | destructive | Toggle firewall rule |
+| `waap.domains.firewall_rules.toggle` | write | Toggle firewall rule |
 | `waap.domains.firewall_rules.update` | write | Only properties present in the request will be updated |
 | `waap.domains.get` | read | Retrieve detailed information about a specific domain |
 | `waap.domains.insight_silences.create` | write | Create a new insight silence for a specified domain. |

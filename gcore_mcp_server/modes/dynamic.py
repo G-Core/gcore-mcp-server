@@ -45,8 +45,8 @@ CALL_DESCS = {
     Access.READ: "Run a read operation (no side effects) by name.",
     Access.WRITE: "Run a write operation (creates or changes something). May ask "
     "the user to confirm.",
-    Access.DESTRUCTIVE: "Run a destructive operation (deletes, overwrites or "
-    "interrupts something). Asks the user to confirm.",
+    Access.DESTRUCTIVE: "Run a destructive operation (deletes or overwrites "
+    "something for good). Asks the user to confirm.",
 }
 CODE_DESC = (
     "Run a short Python script against the Gcore API for tasks needing several "

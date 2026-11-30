@@ -488,7 +488,7 @@
   ]
  },
  "cdn.presets.applied.unapply": {
-  "access": "destructive",
+  "access": "write",
   "required": [
    "object_id",
    "preset_id"
@@ -872,14 +872,14 @@
   "required": []
  },
  "cloud.file_shares.resize": {
-  "access": "destructive",
+  "access": "write",
   "required": [
    "file_share_id",
    "size"
   ]
  },
  "cloud.file_shares.resize_and_poll": {
-  "access": "destructive",
+  "access": "write",
   "required": [
    "file_share_id",
    "size"
@@ -935,32 +935,32 @@
   "required": []
  },
  "cloud.floating_ips.unassign": {
-  "access": "destructive",
+  "access": "write",
   "required": [
    "floating_ip_id"
   ]
  },
  "cloud.floating_ips.update": {
-  "access": "destructive",
+  "access": "write",
   "required": [
    "floating_ip_id"
   ]
  },
  "cloud.floating_ips.update_and_poll": {
-  "access": "destructive",
+  "access": "write",
   "required": [
    "floating_ip_id"
   ]
  },
  "cloud.gpu_baremetal.clusters.action": {
-  "access": "destructive",
+  "access": "write",
   "required": [
    "cluster_id",
    "action"
   ]
  },
  "cloud.gpu_baremetal.clusters.action_and_poll": {
-  "access": "destructive",
+  "access": "write",
   "required": [
    "cluster_id",
    "action"
@@ -1063,7 +1063,7 @@
   ]
  },
  "cloud.gpu_baremetal.clusters.interfaces.detach": {
-  "access": "destructive",
+  "access": "write",
   "required": [
    "instance_id",
    "ip_address",
@@ -1081,13 +1081,13 @@
   "required": []
  },
  "cloud.gpu_baremetal.clusters.powercycle_all_servers": {
-  "access": "destructive",
+  "access": "write",
   "required": [
    "cluster_id"
   ]
  },
  "cloud.gpu_baremetal.clusters.reboot_all_servers": {
-  "access": "destructive",
+  "access": "write",
   "required": [
    "cluster_id"
   ]
@@ -1159,13 +1159,13 @@
   ]
  },
  "cloud.gpu_baremetal.clusters.servers.powercycle": {
-  "access": "destructive",
+  "access": "write",
   "required": [
    "instance_id"
   ]
  },
  "cloud.gpu_baremetal.clusters.servers.reboot": {
-  "access": "destructive",
+  "access": "write",
   "required": [
    "instance_id"
   ]
@@ -1466,7 +1466,7 @@
   ]
  },
  "cloud.inference.deployments.stop": {
-  "access": "destructive",
+  "access": "write",
   "required": [
    "deployment_name"
   ]
@@ -1869,7 +1869,7 @@
   ]
  },
  "cloud.k8s.clusters.pools.resize": {
-  "access": "destructive",
+  "access": "write",
   "required": [
    "pool_name",
    "cluster_name",
@@ -1877,7 +1877,7 @@
   ]
  },
  "cloud.k8s.clusters.pools.resize_and_poll": {
-  "access": "destructive",
+  "access": "write",
   "required": [
    "pool_name",
    "cluster_name",
@@ -1904,14 +1904,14 @@
   ]
  },
  "cloud.k8s.clusters.upgrade": {
-  "access": "destructive",
+  "access": "write",
   "required": [
    "cluster_name",
    "version"
   ]
  },
  "cloud.k8s.clusters.upgrade_and_poll": {
-  "access": "destructive",
+  "access": "write",
   "required": [
    "cluster_name",
    "version"
@@ -1950,13 +1950,13 @@
   ]
  },
  "cloud.load_balancers.failover": {
-  "access": "destructive",
+  "access": "write",
   "required": [
    "load_balancer_id"
   ]
  },
  "cloud.load_balancers.failover_and_poll": {
-  "access": "destructive",
+  "access": "write",
   "required": [
    "load_balancer_id"
   ]
@@ -2295,14 +2295,14 @@
   ]
  },
  "cloud.load_balancers.resize": {
-  "access": "destructive",
+  "access": "write",
   "required": [
    "load_balancer_id",
    "flavor"
   ]
  },
  "cloud.load_balancers.resize_and_poll": {
-  "access": "destructive",
+  "access": "write",
   "required": [
    "load_balancer_id",
    "flavor"
@@ -2378,7 +2378,7 @@
   ]
  },
  "cloud.networks.routers.detach_subnet": {
-  "access": "destructive",
+  "access": "write",
   "required": [
    "router_id",
    "subnet_id"
@@ -2736,7 +2736,7 @@
   ]
  },
  "cloud.registries.resize": {
-  "access": "destructive",
+  "access": "write",
   "required": [
    "registry_id"
   ]
@@ -2828,7 +2828,7 @@
   "required": []
  },
  "cloud.reserved_fixed_ips.update": {
-  "access": "destructive",
+  "access": "write",
   "required": [
    "port_id",
    "is_vip"
@@ -2859,7 +2859,7 @@
   ]
  },
  "cloud.reserved_fixed_ips.vip.toggle": {
-  "access": "destructive",
+  "access": "write",
   "required": [
    "port_id",
    "is_vip"
@@ -3217,14 +3217,14 @@
   ]
  },
  "cloud.volumes.detach_from_instance": {
-  "access": "destructive",
+  "access": "write",
   "required": [
    "volume_id",
    "instance_id"
   ]
  },
  "cloud.volumes.detach_from_instance_and_poll": {
-  "access": "destructive",
+  "access": "write",
   "required": [
    "volume_id",
    "instance_id"
@@ -3241,14 +3241,14 @@
   "required": []
  },
  "cloud.volumes.resize": {
-  "access": "destructive",
+  "access": "write",
   "required": [
    "volume_id",
    "size"
   ]
  },
  "cloud.volumes.resize_and_poll": {
-  "access": "destructive",
+  "access": "write",
   "required": [
    "volume_id",
    "size"
@@ -3361,7 +3361,7 @@
   ]
  },
  "dns.zones.disable": {
-  "access": "destructive",
+  "access": "write",
   "required": [
    "name"
   ]
@@ -3712,7 +3712,7 @@
   "required": []
  },
  "security.bgp_announces.toggle": {
-  "access": "destructive",
+  "access": "write",
   "required": [
    "announce",
    "enabled"
@@ -3927,7 +3927,7 @@
   "required": []
  },
  "streaming.ai_tasks.cancel": {
-  "access": "destructive",
+  "access": "write",
   "required": [
    "task_id"
   ]
@@ -4356,7 +4356,7 @@
   ]
  },
  "streaming.streams.stop_recording": {
-  "access": "destructive",
+  "access": "write",
   "required": [
    "stream_id"
   ]
@@ -4557,7 +4557,7 @@
   ]
  },
  "waap.domains.advanced_rules.toggle": {
-  "access": "destructive",
+  "access": "write",
   "required": [
    "action",
    "domain_id",
@@ -4690,7 +4690,7 @@
   ]
  },
  "waap.domains.custom_rules.toggle": {
-  "access": "destructive",
+  "access": "write",
   "required": [
    "action",
    "domain_id",
@@ -4748,7 +4748,7 @@
   ]
  },
  "waap.domains.firewall_rules.toggle": {
-  "access": "destructive",
+  "access": "write",
   "required": [
    "action",
    "domain_id",

@@ -194,7 +194,7 @@ budgets are enforced by `tests/test_protocol.py`.
 | `get_tool_schema` | Returns the exact argument schema and docs of one operation, and which call tool runs it. |
 | `call_read_tool` | Runs one read operation. Marked read-only, so clients can run it without asking. |
 | `call_write_tool` | Runs one operation that creates or changes something. |
-| `call_destructive_tool` | Runs one operation that deletes, overwrites or interrupts something. |
+| `call_destructive_tool` | Runs one operation that deletes or overwrites something you can't get back. |
 | `execute_code` | Runs a short Python script that reads through many operations, for loops, joins and filtering. Intermediate data never enters the conversation. |
 
 Arguments are validated against the operation's schema before anything is sent.
@@ -307,11 +307,17 @@ made from inside `execute_code`.
 | `GCORE_DENY_TOOLS=iam.*,cloud.projects.delete` | Blocks these operations completely: no schema, no call, not in scripts or direct mode. Search lists them marked `blocked`, so the model tells you instead of looking for another way. |
 
 **Access classes.** Every operation is classified as `read`, `write` or `destructive`
-from its name. For example, `delete`, `replace`, `resize`, `rebuild`, `toggle`
-and `regenerate` are destructive. Power actions (start/stop/reboot) on instances
-and bare metal servers are writes: they lose no data. A CDN cache
-purge is a write: it drops cached copies only, and deploys need it. The class is shown in search results and
-schemas, and the full list is in [docs/OPERATIONS.md](docs/OPERATIONS.md).
+from its name. Destructive means that something is lost for good: a resource, its
+data, its settings or a credential. For example, `delete`, `replace`, `rebuild`,
+`revert` and `regenerate` are destructive. Changes that interrupt a service but can
+be undone are writes: power actions (start/stop/reboot), `update`, `detach`,
+`disable`, `toggle`, `resize` and `upgrade`. If every reboot needed approval, you
+would soon turn approval off, and deletes would then run unchecked. A few
+exceptions: resizing a GPU cluster deletes servers with their local storage, and
+disabling DNSSEC deletes the signing keys, so both are destructive. A CDN cache
+purge is a write: it drops cached copies only, and deploys need it. The class is
+shown in search results and schemas, and the full list is in
+[docs/OPERATIONS.md](docs/OPERATIONS.md).
 
 **How approval works:**
 
@@ -431,7 +437,7 @@ uv tool install "gcore-mcp-server@git+https://github.com/G-Core/gcore-mcp-server
 ```
 
 These commands follow the `main` branch. To pin a release, add its tag to the URL,
-for example `…/gcore-mcp-server.git@v1.4.0`. Releases are listed on the
+for example `…/gcore-mcp-server.git@v1.5.0`. Releases are listed on the
 [releases page](https://github.com/G-Core/gcore-mcp-server/releases).
 
 ## Upgrading

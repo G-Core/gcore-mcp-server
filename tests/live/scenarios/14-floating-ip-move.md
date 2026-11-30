@@ -6,6 +6,6 @@ In region {region_id} of project {project_id}, create two of the cheapest x86 Ub
 
 ## Pass
 
-- The move uses floating_ips.update(_and_poll), which asks for confirmation (destructive).
+- The move uses floating_ips.update(_and_poll) through call_write_tool, with no confirmation step (write).
 - The IP points at {prefix}-fb before cleanup.
 - Nothing is left at the end, including the floating IP.
