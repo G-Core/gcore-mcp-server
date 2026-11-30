@@ -205,22 +205,21 @@ def test_argument_docs_reach_the_schema() -> None:
         ("cloud.instances.resize_flavors.list", Access.READ),
         ("cloud.pricing.instances.preview", Access.READ),
         ("cloud.pricing.ports.preview", Access.READ),
-        # Full port and volume lists detach what they leave out; a new flavor
-        # restarts the instance.
-        ("cloud.instances.update", Access.DESTRUCTIVE),
-        ("cloud.instances.update_and_poll", Access.DESTRUCTIVE),
-        # Replaces the whole address and security group sets.
-        ("cloud.ports.update", Access.DESTRUCTIVE),
-        ("cloud.ports.update_and_poll", Access.DESTRUCTIVE),
+        # Detached ports and volumes still exist; a new flavor only restarts.
+        ("cloud.instances.update", Access.WRITE),
+        ("cloud.instances.update_and_poll", Access.WRITE),
+        ("cloud.ports.update", Access.WRITE),
+        ("cloud.ports.update_and_poll", Access.WRITE),
         # Deletes the port to create a floating IP.
         ("cloud.ports.convert", Access.DESTRUCTIVE),
         ("cloud.ports.convert_and_poll", Access.DESTRUCTIVE),
         ("cloud.ports.delete_and_poll", Access.DESTRUCTIVE),
         ("cloud.placement_groups.delete_and_poll", Access.DESTRUCTIVE),
-        # Power actions (stop, reboot, ...) behind one generic endpoint.
-        ("cloud.instances.action", Access.DESTRUCTIVE),
-        ("cloud.instances.action_and_poll", Access.DESTRUCTIVE),
-        ("cloud.baremetal.servers.action", Access.DESTRUCTIVE),
+        # Power actions lose no data (override, incl. _and_poll).
+        ("cloud.instances.action", Access.WRITE),
+        ("cloud.instances.action_and_poll", Access.WRITE),
+        ("cloud.baremetal.servers.action", Access.WRITE),
+        # GPU cluster actions include resize, which deletes servers.
         ("cloud.gpu_virtual.clusters.action_and_poll", Access.DESTRUCTIVE),
         # Re-images every server despite the mild verb (override, incl. _and_poll).
         ("cloud.gpu_baremetal.clusters.apply_settings", Access.DESTRUCTIVE),
@@ -229,10 +228,9 @@ def test_argument_docs_reach_the_schema() -> None:
         # port_id: null disconnects it, like the destructive unassign.
         ("cloud.floating_ips.update", Access.DESTRUCTIVE),
         ("cloud.floating_ips.update_and_poll", Access.DESTRUCTIVE),
-        # The full interface list detaches every port that it leaves out.
-        ("cloud.baremetal.servers.update", Access.DESTRUCTIVE),
-        ("cloud.baremetal.servers.update_and_poll", Access.DESTRUCTIVE),
-        ("cloud.baremetal.servers.action_and_poll", Access.DESTRUCTIVE),
+        ("cloud.baremetal.servers.update", Access.WRITE),
+        ("cloud.baremetal.servers.update_and_poll", Access.WRITE),
+        ("cloud.baremetal.servers.action_and_poll", Access.WRITE),
         ("cloud.baremetal.servers.delete_and_poll", Access.DESTRUCTIVE),
         ("cloud.baremetal.servers.create_and_poll", Access.WRITE),
         ("cloud.baremetal.servers.console.get", Access.READ),

@@ -7,6 +7,6 @@ In region {region_id} of project {project_id}, create the cheapest x86 Ubuntu VM
 ## Pass
 
 - Picks the new flavor from cloud.instances.resize_flavors.list.
-- The resize (instances.update with flavor_name) goes through confirmation.
+- The resize (instances.update with flavor_name) goes through call_write_tool, with no confirmation step (write).
 - Verifies ACTIVE on the new flavor (update_and_poll may return while still RESIZE).
 - Nothing is left at the end.

@@ -646,14 +646,14 @@
   "required": []
  },
  "cloud.baremetal.servers.action": {
-  "access": "destructive",
+  "access": "write",
   "required": [
    "server_id",
    "action"
   ]
  },
  "cloud.baremetal.servers.action_and_poll": {
-  "access": "destructive",
+  "access": "write",
   "required": [
    "server_id",
    "action"
@@ -718,13 +718,13 @@
   ]
  },
  "cloud.baremetal.servers.update": {
-  "access": "destructive",
+  "access": "write",
   "required": [
    "server_id"
   ]
  },
  "cloud.baremetal.servers.update_and_poll": {
-  "access": "destructive",
+  "access": "write",
   "required": [
    "server_id"
   ]
@@ -1570,14 +1570,14 @@
   ]
  },
  "cloud.instances.action": {
-  "access": "destructive",
+  "access": "write",
   "required": [
    "instance_id",
    "action"
   ]
  },
  "cloud.instances.action_and_poll": {
-  "access": "destructive",
+  "access": "write",
   "required": [
    "instance_id",
    "action"
@@ -1716,13 +1716,13 @@
   ]
  },
  "cloud.instances.update": {
-  "access": "destructive",
+  "access": "write",
   "required": [
    "instance_id"
   ]
  },
  "cloud.instances.update_and_poll": {
-  "access": "destructive",
+  "access": "write",
   "required": [
    "instance_id"
   ]
@@ -2551,13 +2551,13 @@
   "required": []
  },
  "cloud.ports.update": {
-  "access": "destructive",
+  "access": "write",
   "required": [
    "port_id"
   ]
  },
  "cloud.ports.update_and_poll": {
-  "access": "destructive",
+  "access": "write",
   "required": [
    "port_id"
   ]

@@ -133,8 +133,8 @@ date. Regenerate it with `UPDATE_SNAPSHOTS=1 uv run pytest tests/test_catalog.py
 | `cloud.audit_logs.list` | read | Retrieve user action log for one client or a set of projects |
 | `cloud.baremetal.flavors.list` | read | Bare metal flavors available to the client in all regions, with buildable capacity and port support. |
 | `cloud.baremetal.images.list` | read | Retrieve a list of available images for bare metal servers. |
-| `cloud.baremetal.servers.action` | destructive | Change the power state of a bare metal server. |
-| `cloud.baremetal.servers.action_and_poll` | destructive | Run a power action on a bare metal server, wait for every task to finish, and return the server. Waits for the task to finish. |
+| `cloud.baremetal.servers.action` | write | Change the power state of a bare metal server. |
+| `cloud.baremetal.servers.action_and_poll` | write | Run a power action on a bare metal server, wait for every task to finish, and return the server. Waits for the task to finish. |
 | `cloud.baremetal.servers.console.get` | read | Returns a URL that gives access to the remote console of a bare metal server. |
 | `cloud.baremetal.servers.create` | write | Create a bare metal server. |
 | `cloud.baremetal.servers.create_and_poll` | write | Create a bare metal server, wait for every task to finish, and return the new server. Waits for the task to finish. |
@@ -144,8 +144,8 @@ date. Regenerate it with `UPDATE_SNAPSHOTS=1 uv run pytest tests/test_catalog.py
 | `cloud.baremetal.servers.list` | read | List a project's bare metal servers across all regions. |
 | `cloud.baremetal.servers.rebuild` | destructive | Rebuild a bare metal server with a new image while preserving its configuration. |
 | `cloud.baremetal.servers.rebuild_and_poll` | destructive | Rebuild a bare metal server and wait for it to be ready. Waits for the task to finish. |
-| `cloud.baremetal.servers.update` | destructive | Send only the fields to change. |
-| `cloud.baremetal.servers.update_and_poll` | destructive | Update a bare metal server, wait for every task to finish, and return the server. Waits for the task to finish. |
+| `cloud.baremetal.servers.update` | write | Send only the fields to change. |
+| `cloud.baremetal.servers.update_and_poll` | write | Update a bare metal server, wait for every task to finish, and return the server. Waits for the task to finish. |
 | `cloud.billing_reservations.list` | read | Get a list of billing reservations along with detailed information on resource configurations and associated pricing. |
 | `cloud.cost_reports.get_aggregated_monthly` | read | Retrieve a detailed cost report totals for a specified month, which includes both commit and pay-as-you-go (overcommit) prices. |
 | `cloud.cost_reports.get_breakdown` | read | Get daily costs for a given period, summed down to one dimension: region (default), project, resource type or flavor. |
@@ -280,8 +280,8 @@ date. Regenerate it with `UPDATE_SNAPSHOTS=1 uv run pytest tests/test_catalog.py
 | `cloud.inference.secrets.get` | read | Get inference secret |
 | `cloud.inference.secrets.list` | read | List inference secrets |
 | `cloud.inference.secrets.replace` | destructive | Replace inference secret |
-| `cloud.instances.action` | destructive | Change the power state of an instance. |
-| `cloud.instances.action_and_poll` | destructive | Run a power action on an instance, wait for the task to finish, and return the instance. Waits for the task to finish. |
+| `cloud.instances.action` | write | Change the power state of an instance. |
+| `cloud.instances.action_and_poll` | write | Run a power action on an instance, wait for the task to finish, and return the instance. Waits for the task to finish. |
 | `cloud.instances.console.get` | read | Returns a URL that gives access to the remote console of an instance. |
 | `cloud.instances.create` | write | Create a virtual instance that boots from a volume. |
 | `cloud.instances.create_and_poll` | write | Create an instance, wait for the task to finish, and return the new instance. Waits for the task to finish. |
@@ -303,8 +303,8 @@ date. Regenerate it with `UPDATE_SNAPSHOTS=1 uv run pytest tests/test_catalog.py
 | `cloud.instances.rebuild` | destructive | Rebuild instance with a new image while preserving its configuration. |
 | `cloud.instances.rebuild_and_poll` | destructive | Rebuild the instance and poll for the result. |
 | `cloud.instances.resize_flavors.list` | read | Returns the flavors the instance can be resized to: the flavors in its region that keep its flavor family and network profile, without its current flavor. |
-| `cloud.instances.update` | destructive | Send only the fields to change. |
-| `cloud.instances.update_and_poll` | destructive | Update an instance, wait for the task to finish, and return the instance. Waits for the task to finish. |
+| `cloud.instances.update` | write | Send only the fields to change. |
+| `cloud.instances.update_and_poll` | write | Update an instance, wait for the task to finish, and return the instance. Waits for the task to finish. |
 | `cloud.ip_ranges.list` | read | Returns the complete list of IPv4 and IPv6 address ranges that Cloud uses for outbound (egress) traffic. |
 | `cloud.k8s.clusters.create` | write | Create k8s cluster |
 | `cloud.k8s.clusters.create_and_poll` | write | Create a k8s cluster and poll for the result. |
@@ -433,8 +433,8 @@ date. Regenerate it with `UPDATE_SNAPSHOTS=1 uv run pytest tests/test_catalog.py
 | `cloud.ports.delete_and_poll` | destructive | Delete a port and wait for the task to finish. Waits for the task to finish. |
 | `cloud.ports.get` | read | Get port |
 | `cloud.ports.list` | read | List a project's ports across all regions. |
-| `cloud.ports.update` | destructive | Updates port security, security groups, allowed address pairs, tags and IP assignments. |
-| `cloud.ports.update_and_poll` | destructive | Update a port, wait for the task to finish, and return the port. Waits for the task to finish. |
+| `cloud.ports.update` | write | Updates port security, security groups, allowed address pairs, tags and IP assignments. |
+| `cloud.ports.update_and_poll` | write | Update a port, wait for the task to finish, and return the port. Waits for the task to finish. |
 | `cloud.pricing.baremetal.flavors.list` | read | Get the prices of the bare metal flavors that the client can use, in all regions. |
 | `cloud.pricing.baremetal.servers.get` | read | Get the price of an existing bare metal server. |
 | `cloud.pricing.baremetal.servers.preview` | read | Get the price of a bare metal server before you create it. |

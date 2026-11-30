@@ -307,8 +307,9 @@ made from inside `execute_code`.
 | `GCORE_DENY_TOOLS=iam.*,cloud.projects.delete` | Blocks these operations completely: no schema, no call, not in scripts or direct mode. Search lists them marked `blocked`, so the model tells you instead of looking for another way. |
 
 **Access classes.** Every operation is classified as `read`, `write` or `destructive`
-from its name. For example, `delete`, `replace`, `resize`, `rebuild`,
-`action` (start/stop/reboot), `toggle` and `regenerate` are destructive. A CDN cache
+from its name. For example, `delete`, `replace`, `resize`, `rebuild`, `toggle`
+and `regenerate` are destructive. Power actions (start/stop/reboot) on instances
+and bare metal servers are writes: they lose no data. A CDN cache
 purge is a write: it drops cached copies only, and deploys need it. The class is shown in search results and
 schemas, and the full list is in [docs/OPERATIONS.md](docs/OPERATIONS.md).
 

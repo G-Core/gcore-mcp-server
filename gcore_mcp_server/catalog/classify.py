@@ -87,15 +87,10 @@ OVERRIDES: Final[dict[str, Access]] = {
     # (which is deprecated in favour of this endpoint).
     "cloud.floating_ips.update": Access.DESTRUCTIVE,
     "cloud.floating_ips.update_and_poll": Access.DESTRUCTIVE,
-    # interfaces is the full list of ports: a port left out is detached, which
-    # cuts the server's network.
-    "cloud.baremetal.servers.update": Access.DESTRUCTIVE,
-    # Same full lists for ports and data volumes, and flavor_name resizes the
-    # instance, which restarts it.
-    "cloud.instances.update": Access.DESTRUCTIVE,
-    # The lists replace the whole set: a left-out address is released, and an
-    # empty security_group_ids blocks all traffic.
-    "cloud.ports.update": Access.DESTRUCTIVE,
+    # Power actions stop or restart the server, but lose no data and remove no
+    # resource.
+    "cloud.baremetal.servers.action": Access.WRITE,
+    "cloud.instances.action": Access.WRITE,
     # Deletes the port to create a floating IP; a failure can lose the address.
     "cloud.ports.convert": Access.DESTRUCTIVE,
     # Drops cached copies only: the CDN fetches them from the origin again,

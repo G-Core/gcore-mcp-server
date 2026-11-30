@@ -26,15 +26,15 @@ prompts and `GCORE_TOOLS` or `GCORE_DENY_TOOLS` patterns that name them.
 
 - **`cloud.ports.*`** (10 operations): ports in all regions of a project. An
   instance or bare metal server now connects through existing ports, so create
-  the port first. `update` and `convert` are destructive.
+  the port first. `convert` is destructive: it deletes the port.
 - **`cloud.pricing.*`** (8 operations, read): prices of existing instances and
   bare metal servers, price previews before you create one, flavor prices and
   GPU list prices.
 - **`cloud.instances.console.get`**, **`cloud.instances.resize_flavors.list`**
-  (read) and **`cloud.instances.update_and_poll`** (destructive).
+  (read) and **`cloud.instances.update_and_poll`** (write).
 - **`cloud.baremetal.servers.console.get`** (read),
-  **`cloud.baremetal.servers.update_and_poll`**, **`action_and_poll`** and
-  **`delete_and_poll`** (destructive).
+  **`cloud.baremetal.servers.update_and_poll`**, **`action_and_poll`** (write)
+  and **`delete_and_poll`** (destructive).
 - **`cloud.placement_groups.create_and_poll`** (write) and
   **`delete_and_poll`** (destructive).
 
@@ -71,10 +71,10 @@ These `cloud.instances` operations are gone. Use the replacement instead:
   `all_ports`, `all_volumes`, `floating_ip_ids`, `port_ids` and `volume_ids`.
   `action` takes one `action` value. Create, update, delete and action take
   `dry_run`.
-- **Reclassified as destructive:** `cloud.instances.update` and
-  `cloud.baremetal.servers.update` (and their `*_and_poll` variants). Their
-  port and volume lists detach whatever they leave out, and a new flavor
-  restarts the instance.
+- **Power actions are writes:** `cloud.instances.action` and
+  `cloud.baremetal.servers.action` (and their `*_and_poll` variants). They
+  stop or restart a server, but lose no data and remove no resource, so they
+  no longer need approval by default.
 - **Placement groups:** `group_id` is now `placement_group_id`. Results use
   `id` and `member_ids` in place of `servergroup_id` and `instances`.
 - **`cloud.instances.metrics.list`** no longer takes `region_id` and returns
