@@ -17,9 +17,9 @@ Every operation of the `gcore` Python SDK v{version} that this server exposes:
 patterns").
 
 The access class decides what needs approval and what read-only mode allows:
-**read** (no side effects), **write** (creates or changes something) and
-**destructive** (deletes, overwrites, interrupts or weakens something; needs
-approval by default).
+**read** (no side effects), **write** (creates or changes something, including
+power actions, detach and resize) and **destructive** (deletes or overwrites
+something you can't get back; needs approval by default).
 
 To check a pattern, run `gcore-mcp-server --list 'cloud.volumes.*'`.
 

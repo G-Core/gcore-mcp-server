@@ -20,10 +20,13 @@ class Access(str, Enum):
     """No side effects: list, get, lookup, validate, estimate…"""
 
     WRITE = "write"
-    """Creates or changes resources, but is not expected to lose data."""
+    """Creates or changes resources without losing anything. This includes
+    changes that interrupt a service but can be undone: power actions, detach,
+    disable, toggle, resize."""
 
     DESTRUCTIVE = "destructive"
-    """Deletes, replaces, disrupts or disables something."""
+    """Deletes or overwrites something the user can't get back: a resource, its
+    data, its settings or a credential."""
 
 
 POLL_SUFFIX: Final[str] = "_and_poll"
@@ -43,32 +46,25 @@ _READ_PREFIXES: Final[tuple[str, ...]] = (
     "poll",
 )
 
-# Verb prefixes that delete, overwrite, interrupt or weaken something.
+# Verb prefixes that delete or overwrite something the user can't get back.
+# Changes that only interrupt a service (power actions, detach, disable, toggle,
+# resize, upgrade) are writes. If routine changes need approval too, users turn
+# approval off, and then nothing guards the real deletes.
 _DESTRUCTIVE_PREFIXES: Final[tuple[str, ...]] = (
-    # Generic power actions (start, stop, reboot, ...) on servers and clusters.
-    "action",
     "delete",
     "remove",
     "purge",
-    "detach",
-    "unassign",
-    "disable",
-    "stop",
+    "clear",
+    # Rebuild wipes the boot disk. Revert drops the data or rules added since
+    # the saved state.
+    "rebuild",
     "revert",
+    # Whatever the new version leaves out is gone.
+    "replace",
+    "recreate",
+    # The old credential stops working for good.
     "regenerate",
     "refresh_secret",
-    "rebuild",
-    "reboot",
-    "powercycle",
-    "failover",
-    "recreate",
-    "cancel",
-    "clear",
-    "unapply",
-    "replace",
-    "resize",
-    "upgrade",
-    "toggle",
 )
 
 # Full method path → access, for names whose verb is misleading.
@@ -77,20 +73,14 @@ OVERRIDES: Final[dict[str, Access]] = {
     # the servers, despite the mild verb.
     "cloud.gpu_baremetal.clusters.apply_settings": Access.DESTRUCTIVE,
     "cloud.gpu_baremetal.clusters.servers.apply_settings": Access.DESTRUCTIVE,
-    # Same request as the destructive vip.toggle: turning VIP off cuts traffic
-    # to the ports that share the address.
-    "cloud.reserved_fixed_ips.update": Access.DESTRUCTIVE,
-    # Can disable DNSSEC (force_disable even with DS records published), which
-    # breaks resolution of the zone for validating resolvers.
+    # Scaling down deletes servers and erases their local storage. Unlike
+    # Kubernetes nodes, GPU servers keep state.
+    "cloud.gpu_baremetal.clusters.resize": Access.DESTRUCTIVE,
+    # The resize action scales the cluster down in the same way.
+    "cloud.gpu_virtual.clusters.action": Access.DESTRUCTIVE,
+    # Disabling DNSSEC deletes the signing keys. While the registrar still
+    # publishes the DS record, validating resolvers can't resolve the zone.
     "dns.zones.dnssec.update": Access.DESTRUCTIVE,
-    # port_id: null disconnects the address, like the destructive unassign
-    # (which is deprecated in favour of this endpoint).
-    "cloud.floating_ips.update": Access.DESTRUCTIVE,
-    "cloud.floating_ips.update_and_poll": Access.DESTRUCTIVE,
-    # Power actions stop or restart the server, but lose no data and remove no
-    # resource.
-    "cloud.baremetal.servers.action": Access.WRITE,
-    "cloud.instances.action": Access.WRITE,
     # Deletes the port to create a floating IP; a failure can lose the address.
     "cloud.ports.convert": Access.DESTRUCTIVE,
     # Drops cached copies only: the CDN fetches them from the origin again,

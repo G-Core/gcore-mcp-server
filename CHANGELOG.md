@@ -13,6 +13,35 @@ Each release lists the gcore SDK version it was built and tested against.
 Every change to the server is released when it is merged, so there is no
 Unreleased section: the pull request adds its version's section at the top.
 
+## [1.5.0] - 2026-11-30
+
+Built and tested against gcore SDK 0.65.0.
+
+### Changed
+
+- **Destructive now means "lost for good".** An operation is destructive only
+  when it deletes or overwrites something you can't get back: a resource, its
+  data, its settings or a credential. Changes that interrupt a service but can
+  be undone are now writes, so they no longer need approval by default. If
+  every reboot needed approval, users would turn approval off, and deletes
+  would then run unchecked. 37 operations moved to write; the next four items
+  list them. To approve every change, set `GCORE_CONFIRM=writes`.
+- **GPU cluster power actions are writes:**
+  `cloud.gpu_baremetal.clusters.action`, and GPU server `reboot` and
+  `powercycle`. Instance and bare metal power actions became writes in 1.4.0.
+- **Address changes are writes:** `cloud.floating_ips.update`,
+  `cloud.floating_ips.unassign`, `cloud.reserved_fixed_ips.update` and
+  `cloud.reserved_fixed_ips.vip.toggle`.
+- **`detach`, `disable`, `toggle`, `failover`, `stop`, `cancel` and `unapply`
+  are writes.**
+- **`resize` and `upgrade` are writes,** including Kubernetes pools and
+  clusters: their nodes keep no state. Resizing a GPU cluster stays
+  destructive (`cloud.gpu_baremetal.clusters.resize`, and
+  `cloud.gpu_virtual.clusters.action` with its `resize` action): scaling down
+  deletes servers with their local storage.
+- **`dns.zones.dnssec.update` stays destructive:** disabling DNSSEC deletes the
+  signing keys.
+
 ## [1.4.0] - 2026-11-27
 
 Built and tested against gcore SDK 0.65.0.
