@@ -26,9 +26,9 @@ Settings come from the environment (never printed):
 
 Every resource a scenario or fixture creates is named ``mcp-scn-<run>-<n>-*``.
 ``cleanup`` (also run at the end of every run) deletes this run's resources
-and those of runs older than two hours, and lists floating IPs created during
-the run that are still unattached (they have no name, so they are only
-reported).
+and those of runs older than two hours, and lists floating IPs and ports
+created during the run that are still unattached (they have no name, so they
+are only reported). Fixture ports carry a ``name`` tag and are deleted.
 """
 
 from __future__ import annotations
@@ -195,22 +195,27 @@ async def _vm(c: Any, region: int, name: str, key: str) -> str:
         )
     ]
     image = max(images, key=lambda i: i.name)  # the newest release
+    # an instance boots from an existing volume and uses existing ports
+    boot, port = await asyncio.gather(
+        c.cloud.volumes.create_and_poll(
+            region_id=region,
+            name=f"{name}-boot",
+            source="image",
+            image_id=image.id,
+            size=5,
+            type_name="standard",
+        ),
+        # a port with only a region gets a public IPv4 address. Ports have no
+        # name, so cleanup finds a leftover one by this tag
+        c.cloud.ports.create_and_poll(region_id=region, tags={"name": f"{name}-port"}),
+    )
     vm = await c.cloud.instances.create_and_poll(
         region_id=region,
         name=name,
-        flavor=os.getenv("GCORE_LIVE_FLAVOR", "g1-standard-1-2"),
-        ssh_key_name=key,
-        interfaces=[{"type": "external"}],
-        volumes=[
-            {
-                "source": "image",
-                "image_id": image.id,
-                "size": 5,
-                "boot_index": 0,
-                "type_name": "standard",
-                "delete_on_termination": True,
-            }
-        ],
+        flavor_name=os.getenv("GCORE_LIVE_FLAVOR", "g1-standard-1-2"),
+        ssh_key_id=key,
+        boot_volume_id=boot.id,
+        interfaces=[{"port_id": port.id}],
     )
     return vm.id
 
@@ -244,12 +249,12 @@ async def setup_fixture(kind: str, prefix: str) -> None:
             key = await c.cloud.ssh_keys.create(name=f"{prefix}-fixture-key")
             if kind == "duplicate_vms":
                 await asyncio.gather(
-                    _vm(c, region, f"{prefix}-dup", key.name),
-                    _vm(c, region2, f"{prefix}-dup", key.name),
+                    _vm(c, region, f"{prefix}-dup", key.id),
+                    _vm(c, region2, f"{prefix}-dup", key.id),
                 )
             else:
                 vm, vol = await asyncio.gather(
-                    _vm(c, region, f"{prefix}-att", key.name),
+                    _vm(c, region, f"{prefix}-att", key.id),
                     _volume(c, region, f"{prefix}-att-vol"),
                 )
                 await c.cloud.volumes.attach_to_instance_and_poll(
@@ -259,7 +264,7 @@ async def setup_fixture(kind: str, prefix: str) -> None:
             # Four loose volumes and one attached to a VM (that delete fails).
             key = await c.cloud.ssh_keys.create(name=f"{prefix}-fixture-key")
             vm, *vols = await asyncio.gather(
-                _vm(c, region, f"{prefix}-keep", key.name),
+                _vm(c, region, f"{prefix}-keep", key.id),
                 *(_volume(c, region, f"{prefix}-old-{i}") for i in range(1, 6)),
             )
             await c.cloud.volumes.attach_to_instance_and_poll(
@@ -335,19 +340,49 @@ async def cleanup(run: str | None, since: float | None = None) -> list[str]:
                                 load_balancer_id=lb.id, **at
                             ),
                         )
-                vms = [x async for x in c.cloud.instances.list(**at)]
+                vms = [
+                    x
+                    async for x in c.cloud.instances.list(project_id=p, region_ids=[r])
+                ]
                 await asyncio.gather(
                     *(
                         attempt(
                             f"instance {vm.name} ({r})",
+                            # attached data volumes stay; the volume pass below
+                            # deletes ours
                             c.cloud.instances.delete_and_poll(
-                                instance_id=vm.id, delete_floatings=True, **at
+                                instance_id=vm.id,
+                                project_id=p,
+                                all_floating_ips=True,
+                                all_ports=True,
+                                volume_ids=[vm.boot_volume_id]
+                                if vm.boot_volume_id
+                                else [],
                             ),
                         )
                         for vm in vms
                         if _ours(vm.name, run)
                     )
                 )
+                loose_ports = [
+                    x
+                    async for x in c.cloud.ports.list(
+                        project_id=p, region_ids=[r], attached=False, managed=False
+                    )
+                ]
+                for port in loose_ports:
+                    if _ours(port.tags.get("name"), run):
+                        await attempt(
+                            f"port {port.tags['name']} ({r})",
+                            c.cloud.ports.delete_and_poll(
+                                port_id=port.id, project_id=p
+                            ),
+                        )
+                    elif since and port.created_at.timestamp() >= since:
+                        done.append(
+                            f"CHECK port {port.id} ({r}) was created during the run "
+                            "and is unattached"
+                        )
                 for snap in [x async for x in c.cloud.volume_snapshots.list(**at)]:
                     if _ours(snap.name, run):
                         await attempt(

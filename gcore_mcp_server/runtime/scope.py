@@ -9,7 +9,7 @@ per call instead of requiring ``GCORE_CLOUD_PROJECT_ID``/``GCORE_CLOUD_REGION_ID
   get a project filled in: the model must name it.
 * **Region** - when a ``list`` call omits ``region_id``, every active region is
   searched in parallel and the results are merged. Any other call, and a list
-  inside one resource (``instances.interfaces.list``), needs an explicit
+  inside one resource (``k8s.clusters.pools.list``), needs an explicit
   region; the error lists the regions to choose from.
 
 The environment variables still pin a project and/or region for users who want
@@ -213,7 +213,7 @@ class CloudScope:
 
     @staticmethod
     def _needs_other_ids(entry: ToolEntry) -> bool:
-        """A list inside one resource (``instances.interfaces.list(instance_id)``).
+        """A list inside one resource (``k8s.clusters.pools.list(cluster_name)``).
 
         That resource lives in one region, so searching every region would only
         add a "not found" from each of the others: ask for the region instead.

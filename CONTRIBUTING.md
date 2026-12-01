@@ -78,8 +78,8 @@ the model's "MCP NOTES" next to the scenario's **Pass** list. Read each one:
   a result, or a mention of tools the server doesn't have is a release blocker.
 - Sort every MCP NOTE: fix in this server, report to the SDK or API team, or
   by design (for example, every destructive call needs a confirmation round trip).
-- The cleanup section must say nothing is left. Floating IPs have no name, so
-  unattached ones created during the run are listed for you to check.
+- The cleanup section must say nothing is left. Floating IPs and ports have no
+  name, so unattached ones created during the run are listed for you to check.
 
 Fix what belongs here, add a regression test under `tests/`, and rerun the
 affected scenarios. When you find a new kind of problem, add a scenario for it.
@@ -91,9 +91,9 @@ installed `gcore` SDK. An upgrade doesn't touch server code; you bump the versio
 and review what changed.
 
 1. **Bump the SDK.** The runtime dependency is pinned to the exact reviewed
-   version (`"gcore==0.63.0"`), so an install never picks up an SDK whose
+   version (`"gcore==0.65.0"`), so an install never picks up an SDK whose
    operations nobody has checked, not even a patch release. Set the new version in
-   `pyproject.toml` (`"gcore==0.64.0"`), then run:
+   `pyproject.toml` (`"gcore==0.66.0"`), then run:
    ```bash
    uv lock --upgrade-package gcore && uv sync --all-extras --dev
    ```
@@ -143,7 +143,7 @@ and review what changed.
 7. **Make it a release.** The upgrade changes `pyproject.toml`, so merging it
    releases a new version (see [Releasing](#releasing)): raise the minor version
    and add its `## [X.Y.Z] - YYYY-MM-DD` section to `CHANGELOG.md`, saying
-   "Built and tested against gcore SDK 0.64.0." and listing the operations that
+   "Built and tested against gcore SDK 0.66.0." and listing the operations that
    were added, removed or reclassified. `tests/test_versions.py` checks that the
    newest section names the pinned SDK.
 8. **Commit** `pyproject.toml`, `uv.lock`, `README.md` (the example tag),

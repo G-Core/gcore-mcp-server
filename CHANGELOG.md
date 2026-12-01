@@ -13,6 +13,82 @@ Each release lists the gcore SDK version it was built and tested against.
 Every change to the server is released when it is merged, so there is no
 Unreleased section: the pull request adds its version's section at the top.
 
+## [1.4.0] - 2026-11-27
+
+Built and tested against gcore SDK 0.65.0.
+
+Instances, bare metal servers, placement groups and ports now use the global
+view API. One list call covers all regions, and you get, update or delete a
+resource by its ID alone. Some instance operations were removed: update saved
+prompts and `GCORE_TOOLS` or `GCORE_DENY_TOOLS` patterns that name them.
+
+### Added
+
+- **`cloud.ports.*`** (10 operations): ports in all regions of a project. An
+  instance or bare metal server now connects through existing ports, so create
+  the port first. `convert` is destructive: it deletes the port.
+- **`cloud.pricing.*`** (8 operations, read): prices of existing instances and
+  bare metal servers, price previews before you create one, flavor prices and
+  GPU list prices.
+- **`cloud.instances.console.get`**, **`cloud.instances.resize_flavors.list`**
+  (read) and **`cloud.instances.update_and_poll`** (write).
+- **`cloud.baremetal.servers.console.get`** (read),
+  **`cloud.baremetal.servers.update_and_poll`**, **`action_and_poll`** (write)
+  and **`delete_and_poll`** (destructive).
+- **`cloud.placement_groups.create_and_poll`** (write) and
+  **`delete_and_poll`** (destructive).
+
+834 operations in total (+27, -16).
+
+### Removed
+
+These `cloud.instances` operations are gone. Use the replacement instead:
+
+- `resize`, `resize_and_poll`: `cloud.instances.update` with `flavor_name`.
+  `cloud.instances.resize_flavors.list` lists the allowed flavors.
+- `add_to_placement_group`, `remove_from_placement_group` and their
+  `*_and_poll` variants: `cloud.instances.update` with `placement_group_id`
+  (`null` removes the instance from its group).
+- `interfaces.list`, `interfaces.attach`, `interfaces.detach` and their
+  `*_and_poll` variants: `cloud.instances.update` with the full `interfaces`
+  list. Create and delete the ports with `cloud.ports.*`.
+- `assign_security_group`, `unassign_security_group`, `enable_port_security`,
+  `disable_port_security`: `cloud.ports.update`.
+- `get_console`: `cloud.instances.console.get`.
+
+### Changed
+
+- **Global view operations take no `region_id`**, except `create`, which
+  requires it. This covers `cloud.instances.*`, `cloud.baremetal.servers.*`,
+  `cloud.baremetal.flavors.list` and `cloud.placement_groups.*`. Lists cover
+  every region; filter them with `region_ids`. The server never fills the
+  default region into a global `create` or `create_and_poll`, and
+  `GCORE_CLOUD_REGION_ID` doesn't apply to global view operations. Instance
+  and bare metal `rebuild` and `images` stay regional.
+- **Instance and bare metal `create`** take `flavor_name`, `interfaces` with
+  existing `port_id` values, and `boot_volume_id` (instances) or `image_id`
+  (bare metal). `delete` chooses what to delete with `all_floating_ips`,
+  `all_ports`, `all_volumes`, `floating_ip_ids`, `port_ids` and `volume_ids`.
+  `action` takes one `action` value. Create, update, delete and action take
+  `dry_run`.
+- **Power actions are writes:** `cloud.instances.action` and
+  `cloud.baremetal.servers.action` (and their `*_and_poll` variants). They
+  stop or restart a server, but lose no data and remove no resource, so they
+  no longer need approval by default.
+- **Placement groups:** `group_id` is now `placement_group_id`. Results use
+  `id` and `member_ids` in place of `servergroup_id` and `instances`.
+- **`cloud.instances.metrics.list`** no longer takes `region_id` and returns
+  pages.
+- **Floating IPs are shown per address:** instance and bare metal interfaces
+  carry `floating_ip` on each IP assignment, not on the interface.
+- **`cloud.reserved_fixed_ips.*` are deprecated**; use `cloud.ports.*`.
+- **Smaller changes:** load balancer listeners show `default_pool_id` and
+  `insert_x_forwarded`, pool members show `instance_id`;
+  `cloud.k8s.clusters.list` filters by `name`; `iam.api_tokens.create` takes
+  `assign_default_policy`; Streaming lists fetch every page.
+- **The README deny-list example hides remote console URLs** (`*console*`):
+  a console URL opens the server's console.
+
 ## [1.3.1] - 2026-11-16
 
 Built and tested against gcore SDK 0.63.0.

@@ -52,6 +52,18 @@ def call_tool_for(access: Access) -> str:
 MAX_BATCH = 20
 # Looking up names for an approval prompt must never hold the call up long.
 LABEL_TIMEOUT_SECS = 5.0
+# Operations that end with another kind of resource: the get that reads the
+# result, and how to call it ({get} is its name).
+RESULT_READERS: dict[str, tuple[str, str]] = {
+    # The task deletes the port, so cloud.ports.get would return 404. Floating
+    # IPs have no global view route, so the get needs the task's region.
+    "cloud.ports.convert_and_poll": (
+        "cloud.floating_ips.get",
+        "the port is deleted, so read the new floating IP with {get}: "
+        "floating_ip_id from created_resources.floatingips, project_id and "
+        "region_id from the task",
+    ),
+}
 
 
 @dataclass
@@ -286,6 +298,10 @@ class Dispatcher:
         """How to read the result of an operation that is still running."""
         if entry.name == waiting.TASK_POLL:
             return None
+        if reader := RESULT_READERS.get(entry.name):
+            get_name, how = reader
+            get = self.catalog.resolve(get_name)
+            return how.format(get=get.name) if get else None
         resource = entry.name.rsplit(".", 1)[0]
         get = self.catalog.resolve(f"{resource}.get")
         if get is None:

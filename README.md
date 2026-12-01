@@ -166,7 +166,10 @@ When a request doesn't say:
   they take the region from it, or the model asks you.
 
 To keep the server to one project and/or region, set `GCORE_CLOUD_PROJECT_ID`
-and/or `GCORE_CLOUD_REGION_ID`. If you deny `cloud.projects.list` or
+and/or `GCORE_CLOUD_REGION_ID`. The region pin applies to regional operations
+only. Instances, bare metal servers, placement groups and ports use the global
+view API: their lists cover every region, and a create needs an explicit
+region. If you deny `cloud.projects.list` or
 `cloud.regions.list` with `GCORE_DENY_TOOLS`, nothing is looked up for you: pin
 that value, or every call must name it.
 
@@ -181,7 +184,7 @@ budgets are enforced by `tests/test_protocol.py`.
 | `dynamic` **(default)** | 6 | 1,719 (1,203) | Almost always. Reaches all ~820 operations. |
 | `dynamic` with `GCORE_CODE_EXECUTION=false` | 5 | 1,374 (937) | If you don't want sandboxed code. |
 | `direct` | one per operation matched by `GCORE_TOOLS` | about 800 per tool | Classic one-tool-per-operation, for a known small set of operations. |
-| `direct`, `GCORE_TOOLS=*` | 823 | — (442,232) | Only for clients that defer tool loading (for example Claude Code Tool Search). |
+| `direct`, `GCORE_TOOLS=*` | 834 | — (451,209) | Only for clients that defer tool loading (for example Claude Code Tool Search). |
 
 **Dynamic mode** has these tools:
 
@@ -254,7 +257,7 @@ In dynamic mode, `GCORE_TOOLS` limits what search can reach.
 
 `GCORE_TOOLS` and `GCORE_DENY_TOOLS` take comma-separated patterns over operation
 names. An operation's name is its SDK path, such as `cloud.volumes.delete`. All
-823 are listed in [docs/OPERATIONS.md](docs/OPERATIONS.md), with their access class.
+834 are listed in [docs/OPERATIONS.md](docs/OPERATIONS.md), with their access class.
 
 - **A name without wildcards** matches that operation and everything below it:
   `dns.zones` covers `dns.zones.list`, `dns.zones.rrsets.delete` and so on.
@@ -304,8 +307,9 @@ made from inside `execute_code`.
 | `GCORE_DENY_TOOLS=iam.*,cloud.projects.delete` | Blocks these operations completely: no schema, no call, not in scripts or direct mode. Search lists them marked `blocked`, so the model tells you instead of looking for another way. |
 
 **Access classes.** Every operation is classified as `read`, `write` or `destructive`
-from its name. For example, `delete`, `replace`, `resize`, `rebuild`,
-`action` (start/stop/reboot), `toggle` and `regenerate` are destructive. A CDN cache
+from its name. For example, `delete`, `replace`, `resize`, `rebuild`, `toggle`
+and `regenerate` are destructive. Power actions (start/stop/reboot) on instances
+and bare metal servers are writes: they lose no data. A CDN cache
 purge is a write: it drops cached copies only, and deploys need it. The class is shown in search results and
 schemas, and the full list is in [docs/OPERATIONS.md](docs/OPERATIONS.md).
 
@@ -351,11 +355,12 @@ Cursor), it can read the key from the client's config file and call the Gcore AP
 directly. For a hard guarantee, give the server a key that can't do more than you
 allow: an API token for a user with a read-only role. Read operations can also
 return secrets, such as kubeconfigs, a Kubernetes cluster's CA key
-(`get_certificate`, enough to mint admin credentials), secrets and access keys. Hide those with
+(`get_certificate`, enough to mint admin credentials), secrets, access keys and remote console URLs
+(a console URL opens the server's console). Hide those with
 `GCORE_DENY_TOOLS` if their contents shouldn't reach the model, for example:
 
 ```bash
-GCORE_DENY_TOOLS='cloud.k8s.clusters.kubeconfig.*,cloud.k8s.clusters.get_certificate,*.secrets.*,*credentials*,*.access_keys.*,iam.api_tokens.*'
+GCORE_DENY_TOOLS='cloud.k8s.clusters.kubeconfig.*,cloud.k8s.clusters.get_certificate,*.secrets.*,*credentials*,*.access_keys.*,iam.api_tokens.*,*console*'
 ```
 
 Read operations are recognised by their method names. A test
@@ -387,7 +392,7 @@ a safe default off.
 | variable | default | meaning, and when to change it |
 |---|---|---|
 | `GCORE_API_KEY` | (required) | Gcore API key. Without it, tools are listed but every call fails with a clear error. For a hard read-only guarantee, use a token of a read-only user (see Safety). |
-| `GCORE_CLOUD_PROJECT_ID` / `GCORE_CLOUD_REGION_ID` | unset | Pin cloud calls to one project and/or region. Unset: the account's default project, and list calls search every region. Pin them when an agent should only touch one project or region. |
+| `GCORE_CLOUD_PROJECT_ID` / `GCORE_CLOUD_REGION_ID` | unset | Pin cloud calls to one project and/or region. Unset: the account's default project, and list calls search every region. Pin them when an agent should only touch one project or region. The region pin doesn't apply to global view operations (instances, bare metal servers, placement groups, ports). |
 | `GCORE_BASE_URL` | `https://api.gcore.com` | API endpoint. Change only for a non-production endpoint. |
 | `GCORE_WAIT_TIMEOUT` | `50` | Seconds a `*_and_poll` call waits for its task. A longer one (a load balancer takes ~90 s) returns `still_running` with its task id, to wait on with `cloud.tasks.poll` (bounded the same way), instead of the client timing out (many give up after 60 s) and the model starting it again. Raise it only if all your clients wait longer; `0` waits until done. |
 | `GCORE_POLLING_TIMEOUT_SECONDS` | `7200` | The SDK's own limit for one task poll. Rarely needed: `GCORE_WAIT_TIMEOUT` returns much sooner. |
@@ -426,7 +431,7 @@ uv tool install "gcore-mcp-server@git+https://github.com/G-Core/gcore-mcp-server
 ```
 
 These commands follow the `main` branch. To pin a release, add its tag to the URL,
-for example `…/gcore-mcp-server.git@v1.3.1`. Releases are listed on the
+for example `…/gcore-mcp-server.git@v1.4.0`. Releases are listed on the
 [releases page](https://github.com/G-Core/gcore-mcp-server/releases).
 
 ## Upgrading

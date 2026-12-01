@@ -275,6 +275,10 @@ async def test_instructions_describe_the_unpinned_behaviour() -> None:
     mcp = unpinned_server()
     assert "account's default project" in mcp.instructions
     assert "search every region" in mcp.instructions
+    # Global view operations: one list covers every region, create names one.
+    assert "filter with region_ids" in mcp.instructions
+    assert "create needs an explicit region_id" in mcp.instructions
+    assert "get, update, delete and actions take no region" in mcp.instructions
 
 
 async def test_denied_lookups_are_not_used_to_fill_in_scope(
@@ -354,18 +358,18 @@ async def test_service_available_in_no_region_is_an_empty_list(
 
 
 async def test_list_inside_one_resource_needs_a_region(api: respx.MockRouter) -> None:
-    """The instance is in one region; searching all would add 404s from the rest."""
+    """The cluster is in one region; searching all would add 404s from the rest."""
     async with Client(unpinned_server()) as client:
         res = await client.call_tool(
             "call_read_tool",
             {
-                "name": "cloud.instances.interfaces.list",
-                "arguments": {"instance_id": "i-1"},
+                "name": "cloud.k8s.clusters.pools.list",
+                "arguments": {"cluster_name": "cluster-1"},
             },
             raise_on_error=False,
         )
     assert res.is_error and "needs region_id" in text(res)
-    assert not any("/interfaces" in str(call.request.url) for call in api.calls)
+    assert not any("/pools" in str(call.request.url) for call in api.calls)
 
 
 async def test_default_project_on_a_later_page_is_found(
