@@ -127,6 +127,20 @@ def _is_sentinel(value: Any) -> bool:
     return type(value).__name__ in _SDK_SENTINELS
 
 
+def _accepts_bool(annotation: Any) -> bool:
+    """True when ``annotation`` (possibly a union) admits ``True``/``False``."""
+    if annotation is bool or annotation is Any:
+        return True
+    origin = get_origin(annotation)
+    if origin is Annotated:
+        return _accepts_bool(get_args(annotation)[0])
+    if origin is Union or isinstance(annotation, types.UnionType):
+        return any(_accepts_bool(a) for a in get_args(annotation))
+    if origin is Literal:
+        return any(isinstance(a, bool) for a in get_args(annotation))
+    return False
+
+
 def _accepts_str(annotation: Any) -> bool:
     """True when ``annotation`` (possibly a union) admits a plain string."""
     if annotation is str or annotation is Any:
@@ -255,6 +269,47 @@ def build_typed_function(
         parameters=params, return_annotation=Any
     )
     return call_sdk, string_params
+
+
+class ParamCheck:
+    """Validates one parameter's value into the form the SDK call will use."""
+
+    def __init__(self, annotation: Any) -> None:
+        self.adapter: TypeAdapter[Any] = TypeAdapter(annotation)
+        self.accepts_bool = _accepts_bool(annotation)
+
+    def canonical(self, name: str, value: Any) -> Any:
+        if value is None:
+            return None
+        if isinstance(value, bool) and not self.accepts_bool:
+            # Pydantic would quietly turn true into 1, an ID the user never saw.
+            raise ValueError(f"{name} does not accept {str(value).lower()}")
+        validated = self.adapter.validate_python(value)
+        return self.adapter.dump_python(validated, mode="json", exclude_unset=True)
+
+
+def param_checks(fn: Callable[..., Any]) -> dict[str, ParamCheck]:
+    """One :class:`ParamCheck` per parameter of a typed function."""
+    return {
+        name: ParamCheck(param.annotation)
+        for name, param in inspect.signature(fn).parameters.items()
+    }
+
+
+def canonical_arguments(
+    checks: dict[str, ParamCheck], arguments: dict[str, Any]
+) -> dict[str, Any]:
+    """``arguments`` validated and in the form the SDK call will receive.
+
+    The approval prompt and its token are made from this, and the call runs
+    with it, so what the user approves is exactly what is sent (raw
+    ``project_id: true`` would be shown as ``True`` and sent as ``1``).
+    Raises ``pydantic.ValidationError`` or ``ValueError`` on a bad value.
+    """
+    return {
+        name: checks[name].canonical(name, value) if name in checks else value
+        for name, value in arguments.items()
+    }
 
 
 def coerce_json_strings(

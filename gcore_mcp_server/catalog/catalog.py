@@ -22,7 +22,13 @@ from .docstrings import parse_docstring
 from .search import BM25Index, expand_query, normalize_phrases, tokenize
 from .returns import describe_returns
 
-from .typed import build_typed_function, scoped_path_params
+from .typed import (
+    ParamCheck,
+    build_typed_function,
+    canonical_arguments,
+    param_checks,
+    scoped_path_params,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -56,6 +62,7 @@ class ToolEntry:
     _schema: dict[str, Any] | None = None
     _path_params: frozenset[str] | None = None
     _returns: dict[str, Any] | None = None
+    _checks: dict[str, ParamCheck] | None = None
 
     @property
     def group(self) -> str:
@@ -139,6 +146,12 @@ class ToolEntry:
     @property
     def adapter(self) -> TypeAdapter[Any]:
         return get_cached_typeadapter(self.fn)
+
+    def canonical_args(self, arguments: dict[str, Any]) -> dict[str, Any]:
+        """``arguments`` validated, as the SDK call will receive them."""
+        if self._checks is None:
+            self._checks = param_checks(self.fn)
+        return canonical_arguments(self._checks, arguments)
 
     @property
     def input_schema(self) -> dict[str, Any]:

@@ -13,6 +13,24 @@ Each release lists the gcore SDK version it was built and tested against.
 Every change to the server is released when it is merged, so there is no
 Unreleased section: the pull request adds its version's section at the top.
 
+## [1.5.1] - 2026-12-03
+
+Built and tested against gcore SDK 0.65.0.
+
+### Fixed
+
+- **Approval shows exactly what is sent.** Arguments are now validated before
+  the approval prompt is shown and its token issued, and the call runs with
+  those same validated values. Before, `call_destructive_tool` and
+  `call_write_tool` built the prompt from the arguments as given and validated
+  them only afterwards, so a value converted on the way could be shown one way
+  and sent another: `project_id: true` was shown as `True` and sent as
+  project `1`. A token still approves only the call it was issued for.
+- **`true` and `false` are refused for parameters that don't take them,**
+  such as `project_id` and `region_id`, instead of being sent as `1` and `0`.
+- **Invalid arguments are refused before approval,** so the user is no longer
+  asked to approve a call that can't run.
+
 ## [1.5.0] - 2026-11-30
 
 Built and tested against gcore SDK 0.65.0.
