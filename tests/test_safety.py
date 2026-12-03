@@ -151,6 +151,82 @@ async def test_denied_direct_tools_are_not_registered() -> None:
 # ---------------------------------------------------------------- confirmation
 
 
+VOLUME_DELETE = "cloud.volumes.delete"
+
+
+async def test_approval_shows_the_values_that_are_sent() -> None:
+    """ICM-53403: arguments were approved raw and validated afterwards, so
+    ``project_id: "222"`` or ``true`` was shown as typed and sent as an int.
+    The prompt, its token and the call now all use the validated values."""
+    with respx.mock(base_url=BASE_URL, assert_all_called=False) as api:
+        api.get(url__regex=r"/cloud/v1/volumes/.*").mock(
+            return_value=httpx.Response(404)
+        )
+        delete = api.delete(url__regex=r"/cloud/v1/volumes/.*").mock(
+            return_value=httpx.Response(200, json={"tasks": ["t1"]})
+        )
+        raw = {"project_id": "222", "region_id": "76", "volume_id": "v1"}
+        async with Client(make_server()) as client:
+            first = await client.call_tool(
+                "call_destructive_tool",
+                {"name": VOLUME_DELETE, "arguments": raw},
+                raise_on_error=False,
+            )
+            prompt = text(first)
+            assert "CONFIRMATION REQUIRED" in prompt and not delete.called
+            assert "'222'" not in prompt and "222" in prompt
+            # The token covers the call as validated: approving the string
+            # form approves exactly the integer call, and nothing else.
+            canonical = {"project_id": 222, "region_id": 76, "volume_id": "v1"}
+            ok = await client.call_tool(
+                "call_destructive_tool",
+                {
+                    "name": VOLUME_DELETE,
+                    "arguments": canonical,
+                    "confirm_token": token_from(prompt),
+                },
+                raise_on_error=False,
+            )
+    assert not ok.is_error, text(ok)
+    assert [c.request.url.path for c in delete.calls] == ["/cloud/v1/volumes/222/76/v1"]
+
+
+@pytest.mark.parametrize(
+    "arguments",
+    [
+        {"project_id": True, "region_id": True, "volume_id": "v1"},
+        {"project_id": 222, "region_id": False, "volume_id": "v1"},
+    ],
+)
+async def test_booleans_are_refused_for_integer_ids(arguments: dict[str, Any]) -> None:
+    """``true`` would otherwise be shown as ``True`` and sent as ID 1."""
+    with respx.mock(base_url=BASE_URL, assert_all_called=False) as api:
+        async with Client(make_server()) as client:
+            res = await client.call_tool(
+                "call_destructive_tool",
+                {"name": VOLUME_DELETE, "arguments": arguments},
+                raise_on_error=False,
+            )
+    assert res.is_error and "CONFIRMATION REQUIRED" not in text(res)
+    assert re.search(r"(project|region)_id does not accept (true|false)", text(res))
+    assert [c.request.method for c in api.calls] == []
+
+
+async def test_invalid_arguments_are_refused_before_approval() -> None:
+    with respx.mock(base_url=BASE_URL, assert_all_called=False) as api:
+        async with Client(make_server()) as client:
+            res = await client.call_tool(
+                "call_destructive_tool",
+                {
+                    "name": VOLUME_DELETE,
+                    "arguments": {"project_id": "abc", "volume_id": "v1"},
+                },
+                raise_on_error=False,
+            )
+    assert res.is_error and "CONFIRMATION REQUIRED" not in text(res)
+    assert [c.request.method for c in api.calls] == []
+
+
 async def test_destructive_call_needs_token_bound_to_arguments(
     api: respx.MockRouter,
 ) -> None:

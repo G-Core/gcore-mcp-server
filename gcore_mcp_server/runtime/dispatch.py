@@ -147,11 +147,19 @@ class Dispatcher:
                 f"Unknown argument(s) for {entry.name}: {', '.join(unknown)}. "
                 f"Valid: {', '.join(entry.param_names) or '(none)'}."
             )
-        if self.scope is None:
-            return args, None, None
-        # Before the safety check, so approval covers the real project.
-        scoped = await self.scope.resolve(entry, args)
-        return scoped.args, scoped.note, scoped.fan_out
+        note: dict[str, Any] | None = None
+        fan_out: list[Region] | None = None
+        if self.scope is not None:
+            # Before the safety check, so approval covers the real project.
+            scoped = await self.scope.resolve(entry, args)
+            args, note, fan_out = scoped.args, scoped.note, scoped.fan_out
+        # Also before it: the prompt, its token and the call all use the
+        # validated values, so the user approves exactly what is sent.
+        try:
+            args = entry.canonical_args(args)
+        except Exception as exc:
+            raise ToolError(describe_error(exc, entry.name)) from exc
+        return args, note, fan_out
 
     async def call_batch(
         self,
