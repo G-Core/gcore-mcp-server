@@ -3,11 +3,7 @@
 import os
 from typing import Any, TypedDict, Optional, Union, Literal
 
-# Required and NotRequired live in typing (Python ≥3.11). For Python 3.10 fallback to typing_extensions.
-try:
-    from typing import Required, NotRequired  # type: ignore
-except ImportError:  # Python < 3.11
-    from typing_extensions import Required, NotRequired  # type: ignore
+from typing import NotRequired, Required
 
 from unittest.mock import Mock
 from inspect import Parameter, Signature
@@ -215,3 +211,9 @@ def sample_type_annotations():
         "typeddict_type": MockVolumeSpec,
         "complex_list": list[MockVolumeSpec],
     }
+
+
+def pytest_configure(config: pytest.Config) -> None:
+    config.addinivalue_line(
+        "markers", "live: talks to the real Gcore API (skipped without a key)"
+    )
