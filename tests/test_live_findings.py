@@ -18,7 +18,7 @@ from tests.helpers import BASE_URL, data, full_catalog, make_client, make_server
 
 pytestmark = pytest.mark.anyio
 
-CLIENT_ID = 3621
+CLIENT_ID = 1234567  # made up
 
 
 @pytest.fixture
