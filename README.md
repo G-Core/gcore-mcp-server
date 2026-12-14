@@ -384,7 +384,8 @@ every request are validated against `GCORE_ALLOWED_HOSTS` and
 `GCORE_ALLOWED_ORIGINS`, which protects against DNS rebinding. Loopback names, the
 bound address and same-origin requests are always accepted. **Clients are not
 authenticated**: anyone who can reach the listener can use the server's API key. The
-server listens on `127.0.0.1` only; don't expose it through a port forward or proxy.
+server listens on `127.0.0.1` only, whatever `FASTMCP_HOST` says; don't expose it
+through a port forward or proxy.
 The SSE transport, deprecated by the MCP specification, is refused.
 These rules apply only when the server is started with `gcore-mcp-server`.
 
@@ -437,7 +438,7 @@ uv tool install "gcore-mcp-server@git+https://github.com/G-Core/gcore-mcp-server
 ```
 
 These commands follow the `main` branch. To pin a release, add its tag to the URL,
-for example `…/gcore-mcp-server.git@v1.5.1`. Releases are listed on the
+for example `…/gcore-mcp-server.git@v1.5.2`. Releases are listed on the
 [releases page](https://github.com/G-Core/gcore-mcp-server/releases).
 
 ## Upgrading

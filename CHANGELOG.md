@@ -13,6 +13,20 @@ Each release lists the gcore SDK version it was built and tested against.
 Every change to the server is released when it is merged, so there is no
 Unreleased section: the pull request adds its version's section at the top.
 
+## [1.5.2] - 2026-12-14
+
+Built and tested against gcore SDK 0.65.0.
+
+### Fixed
+
+- **The HTTP transport always listens on `127.0.0.1`.** The server left the
+  address to FastMCP, which reads `FASTMCP_HOST` from the environment and from
+  a `.env` file in the working directory. With `FASTMCP_HOST=0.0.0.0` the
+  server listened on every interface, and HTTP clients are not authenticated.
+  The address is now fixed, as the README says. If you relied on
+  `FASTMCP_HOST` to reach the server from another machine, put a reverse proxy
+  that authenticates clients in front of it.
+
 ## [1.5.1] - 2026-12-03
 
 Built and tested against gcore SDK 0.65.0.
