@@ -221,6 +221,13 @@ class TestMainWiring:
         assert kwargs["allowed_hosts"] == []
         assert kwargs["allowed_origins"] == []
 
+    def test_http_always_binds_loopback(self):
+        """`FASTMCP_HOST` (from the environment or a `.env` file) must not move
+        the listener off loopback: FastMCP reads it only when no host is passed."""
+        with patch.dict(os.environ, {}, clear=False):
+            run = self._run_main({"GCORE_TRANSPORT": "http", "FASTMCP_HOST": "0.0.0.0"})
+        assert run.call_args.kwargs["host"] == "127.0.0.1"
+
     def test_http_forwards_configured_lists(self):
         with patch.dict(os.environ, {}, clear=False):
             run = self._run_main(

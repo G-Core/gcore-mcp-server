@@ -382,6 +382,10 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
     return parser.parse_args(argv)
 
 
+# The only address the HTTP transport listens on.
+LOOPBACK_HOST = "127.0.0.1"
+
+
 def main(argv: list[str] | None = None) -> None:
     """Console entry point: build the server and run the configured transport."""
     args = _parse_args(argv)
@@ -432,6 +436,10 @@ def main(argv: list[str] | None = None) -> None:
     )
     mcp.run(
         transport=transport,  # type: ignore[arg-type]
+        # Always pass the host: without it FastMCP takes the address from
+        # FASTMCP_HOST or a .env file in the working directory, and clients
+        # are not authenticated.
+        host=LOOPBACK_HOST,
         port=port,
         log_level="INFO",
         # Strict: validate Host and Origin on every request; pass the lists
