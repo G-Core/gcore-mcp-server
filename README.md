@@ -385,7 +385,7 @@ every request are validated against `GCORE_ALLOWED_HOSTS` and
 bound address and same-origin requests are always accepted. **Clients are not
 authenticated**: anyone who can reach the listener can use the server's API key. The
 server listens on `127.0.0.1` only, whatever `FASTMCP_HOST` says; don't expose it
-through a port forward or proxy.
+through a port forward or a proxy that does not authenticate clients.
 The SSE transport, deprecated by the MCP specification, is refused.
 These rules apply only when the server is started with `gcore-mcp-server`.
 
