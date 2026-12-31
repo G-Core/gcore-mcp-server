@@ -708,13 +708,15 @@
  "cloud.baremetal.servers.rebuild": {
   "access": "destructive",
   "required": [
-   "server_id"
+   "server_id",
+   "image_id"
   ]
  },
  "cloud.baremetal.servers.rebuild_and_poll": {
   "access": "destructive",
   "required": [
-   "server_id"
+   "server_id",
+   "image_id"
   ]
  },
  "cloud.baremetal.servers.update": {
@@ -1921,7 +1923,7 @@
   "access": "read",
   "required": []
  },
- "cloud.k8s.list_versions": {
+ "cloud.k8s.versions.list": {
   "access": "read",
   "required": []
  },
@@ -2606,6 +2608,12 @@
    "region_id"
   ]
  },
+ "cloud.pricing.routers.preview": {
+  "access": "read",
+  "required": [
+   "region_id"
+  ]
+ },
  "cloud.projects.create": {
   "access": "write",
   "required": [
@@ -2932,14 +2940,14 @@
  "cloud.security_groups.rules.create": {
   "access": "write",
   "required": [
-   "group_id",
+   "security_group_id",
    "direction"
   ]
  },
  "cloud.security_groups.rules.create_and_poll": {
   "access": "write",
   "required": [
-   "group_id",
+   "security_group_id",
    "direction"
   ]
  },
@@ -2947,14 +2955,14 @@
   "access": "destructive",
   "required": [
    "rule_id",
-   "group_id"
+   "security_group_id"
   ]
  },
  "cloud.security_groups.rules.delete_and_poll": {
   "access": "destructive",
   "required": [
    "rule_id",
-   "group_id"
+   "security_group_id"
   ]
  },
  "cloud.security_groups.rules.replace": {
@@ -2967,13 +2975,13 @@
  "cloud.security_groups.update": {
   "access": "write",
   "required": [
-   "group_id"
+   "security_group_id"
   ]
  },
  "cloud.security_groups.update_and_poll": {
   "access": "write",
   "required": [
-   "group_id"
+   "security_group_id"
   ]
  },
  "cloud.snapshot_schedules.add_schedules": {
@@ -3918,6 +3926,10 @@
   "access": "read",
   "required": []
  },
+ "storage.statistics.get_free_allowance": {
+  "access": "read",
+  "required": []
+ },
  "storage.statistics.get_usage_aggregated": {
   "access": "read",
   "required": []
@@ -4006,6 +4018,10 @@
   ]
  },
  "streaming.directories.get_tree": {
+  "access": "read",
+  "required": []
+ },
+ "streaming.directories.list": {
   "access": "read",
   "required": []
  },

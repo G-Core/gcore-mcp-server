@@ -1,7 +1,7 @@
 # Operations
 
-Every operation of the `gcore` Python SDK v0.65.0 that this server exposes:
-834 in total. Each one is named by its SDK path, which is also what
+Every operation of the `gcore` Python SDK v0.66.0 that this server exposes:
+837 in total. Each one is named by its SDK path, which is also what
 `GCORE_TOOLS` and `GCORE_DENY_TOOLS` patterns match (see the README, "Writing
 patterns").
 
@@ -126,7 +126,7 @@ date. Regenerate it with `UPDATE_SNAPSHOTS=1 uv run pytest tests/test_catalog.py
 | `cdn.trusted_ca_certificates.replace` | destructive | Change trusted CA certificate |
 | `cdn.update_account` | write | Change information about CDN service. |
 
-## cloud (424)
+## cloud (425)
 
 | operation | access | summary |
 |---|---|---|
@@ -142,8 +142,8 @@ date. Regenerate it with `UPDATE_SNAPSHOTS=1 uv run pytest tests/test_catalog.py
 | `cloud.baremetal.servers.delete_and_poll` | destructive | Delete a bare metal server and wait for every task to finish. Waits for the task to finish. |
 | `cloud.baremetal.servers.get` | read | Returns a single bare metal server by ID, resolved across all regions. |
 | `cloud.baremetal.servers.list` | read | List a project's bare metal servers across all regions. |
-| `cloud.baremetal.servers.rebuild` | destructive | Rebuild a bare metal server with a new image while preserving its configuration. |
-| `cloud.baremetal.servers.rebuild_and_poll` | destructive | Rebuild a bare metal server and wait for it to be ready. Waits for the task to finish. |
+| `cloud.baremetal.servers.rebuild` | destructive | Write a new OS image to the local disk of a bare metal server. |
+| `cloud.baremetal.servers.rebuild_and_poll` | destructive | Rebuild a bare metal server, wait for every task to finish, and return the server. Waits for the task to finish. |
 | `cloud.baremetal.servers.update` | write | Send only the fields to change. |
 | `cloud.baremetal.servers.update_and_poll` | write | Update a bare metal server, wait for every task to finish, and return the server. Waits for the task to finish. |
 | `cloud.billing_reservations.list` | read | Get a list of billing reservations along with detailed information on resource configurations and associated pricing. |
@@ -334,7 +334,7 @@ date. Regenerate it with `UPDATE_SNAPSHOTS=1 uv run pytest tests/test_catalog.py
 | `cloud.k8s.clusters.upgrade` | write | Upgrade k8s cluster |
 | `cloud.k8s.clusters.upgrade_and_poll` | write | Upgrade a k8s cluster and poll for the result. |
 | `cloud.k8s.flavors.list` | read | Retrieve a list of flavors for k8s pool. |
-| `cloud.k8s.list_versions` | read | List available k8s cluster versions for creation |
+| `cloud.k8s.versions.list` | read | List available k8s cluster versions for creation |
 | `cloud.load_balancers.create` | write | Create load balancer |
 | `cloud.load_balancers.create_and_poll` | write | Create load balancer. Waits for the task to finish. |
 | `cloud.load_balancers.delete` | destructive | Delete load balancer |
@@ -443,6 +443,7 @@ date. Regenerate it with `UPDATE_SNAPSHOTS=1 uv run pytest tests/test_catalog.py
 | `cloud.pricing.instances.get` | read | Get the price of an existing instance. |
 | `cloud.pricing.instances.preview` | read | Get the price of an instance before you create it. |
 | `cloud.pricing.ports.preview` | read | Get the price of a port before you create it. |
+| `cloud.pricing.routers.preview` | read | Get the price of a router before you create it. |
 | `cloud.projects.create` | write | Create a new project for a client. |
 | `cloud.projects.delete` | destructive | Delete a project and all its associated cloud resources across all regions. |
 | `cloud.projects.get` | read | Retrieve detailed information about a specific project. |
@@ -662,7 +663,7 @@ date. Regenerate it with `UPDATE_SNAPSHOTS=1 uv run pytest tests/test_catalog.py
 | `security.profiles.recreate` | destructive | Recreate profile with another profile template (for other cases use detail API) |
 | `security.profiles.replace` | destructive | Update profile. |
 
-## storage (26)
+## storage (27)
 
 | operation | access | summary |
 |---|---|---|
@@ -690,10 +691,11 @@ date. Regenerate it with `UPDATE_SNAPSHOTS=1 uv run pytest tests/test_catalog.py
 | `storage.ssh_keys.delete` | destructive | Removes an SSH public key. |
 | `storage.ssh_keys.get` | read | Retrieves a single SSH key by ID. |
 | `storage.ssh_keys.list` | read | Returns a paginated list of all SSH public keys for SFTP storage access. |
+| `storage.statistics.get_free_allowance` | read | Returns how much of the monthly free allowance the authenticated client has used in the current calendar month (UTC), per storage type and summed over all regions. |
 | `storage.statistics.get_usage_aggregated` | read | Consumption statistics is updated in near real-time as a standard practice. |
 | `storage.statistics.get_usage_series` | read | Consumption statistics is updated in near real-time as a standard practice. |
 
-## streaming (87)
+## streaming (88)
 
 | operation | access | summary |
 |---|---|---|
@@ -712,6 +714,7 @@ date. Regenerate it with `UPDATE_SNAPSHOTS=1 uv run pytest tests/test_catalog.py
 | `streaming.directories.delete` | destructive | Delete a directory **and all entities inside**. |
 | `streaming.directories.get` | read | Complete directory structure with contents. |
 | `streaming.directories.get_tree` | read | Tree structure of directories. |
+| `streaming.directories.list` | read | List of directories and videos at the root level of the client's video hosting. |
 | `streaming.directories.update` | write | Change a directory name or move to another "parent_id". |
 | `streaming.players.create` | write | Create player |
 | `streaming.players.delete` | destructive | Delete player |
@@ -770,7 +773,7 @@ date. Regenerate it with `UPDATE_SNAPSHOTS=1 uv run pytest tests/test_catalog.py
 | `streaming.streams.overlays.update_multiple` | write | Updates settings for set of overlays |
 | `streaming.streams.start_recording` | write | Start recording a stream. |
 | `streaming.streams.stop_recording` | write | Stop recording a stream. |
-| `streaming.streams.update` | write | Updates stream settings |
+| `streaming.streams.update` | write | Updates stream settings. |
 | `streaming.videos.create` | write | Use this method to create a new video entity. |
 | `streaming.videos.create_multiple` | write | Mass upload of your videos. |
 | `streaming.videos.delete` | destructive | Operation to delete video entity. |

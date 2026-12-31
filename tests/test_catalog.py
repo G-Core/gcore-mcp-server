@@ -339,6 +339,7 @@ READS_SENT_AS_POST = {
     "cloud.pricing.baremetal.servers.preview",
     "cloud.pricing.instances.preview",
     "cloud.pricing.ports.preview",
+    "cloud.pricing.routers.preview",
     "cloud.snapshot_schedules.estimate_max_usage",
     "cloud.usage_reports.get",
     "storage.statistics.get_usage_aggregated",

@@ -7,7 +7,7 @@ official [`gcore` Python SDK](https://pypi.org/project/gcore/), so every operati
 the SDK has (about 820 of them) is available, and upgrading the SDK is a version bump.
 
 - **Small context cost.** By default the model sees 6 tools (~1.3k tokens) instead of
-  ~820 tools (~440k tokens), and still reaches every operation.
+  ~840 tools (~450k tokens), and still reaches every operation.
 - **Safe by default.** Destructive calls need your approval. There is also a read-only
   mode and a deny-list, and every tool carries read-only/destructive hints.
 - **Built for models.** Plain-language search, exact argument schemas with docs,
@@ -182,10 +182,10 @@ budgets are enforced by `tests/test_protocol.py`.
 
 | mode | tools | tool-definition tokens | when to use |
 |---|---:|---:|---|
-| `dynamic` **(default)** | 6 | 1,719 (1,203) | Almost always. Reaches all ~820 operations. |
+| `dynamic` **(default)** | 6 | 1,719 (1,203) | Almost always. Reaches all ~840 operations. |
 | `dynamic` with `GCORE_CODE_EXECUTION=false` | 5 | 1,374 (937) | If you don't want sandboxed code. |
 | `direct` | one per operation matched by `GCORE_TOOLS` | about 800 per tool | Classic one-tool-per-operation, for a known small set of operations. |
-| `direct`, `GCORE_TOOLS=*` | 834 | — (451,209) | Only for clients that defer tool loading (for example Claude Code Tool Search). |
+| `direct`, `GCORE_TOOLS=*` | 837 | — (451,887) | Only for clients that defer tool loading (for example Claude Code Tool Search). |
 
 **Dynamic mode** has these tools:
 
@@ -258,7 +258,7 @@ In dynamic mode, `GCORE_TOOLS` limits what search can reach.
 
 `GCORE_TOOLS` and `GCORE_DENY_TOOLS` take comma-separated patterns over operation
 names. An operation's name is its SDK path, such as `cloud.volumes.delete`. All
-834 are listed in [docs/OPERATIONS.md](docs/OPERATIONS.md), with their access class.
+837 are listed in [docs/OPERATIONS.md](docs/OPERATIONS.md), with their access class.
 
 - **A name without wildcards** matches that operation and everything below it:
   `dns.zones` covers `dns.zones.list`, `dns.zones.rrsets.delete` and so on.
@@ -440,7 +440,7 @@ uv tool install "gcore-mcp-server@git+https://github.com/G-Core/gcore-mcp-server
 ```
 
 These commands follow the `main` branch. To pin a release, add its tag to the URL,
-for example `…/gcore-mcp-server.git@v1.5.3`. Releases are listed on the
+for example `…/gcore-mcp-server.git@v1.6.0`. Releases are listed on the
 [releases page](https://github.com/G-Core/gcore-mcp-server/releases).
 
 ## Upgrading
