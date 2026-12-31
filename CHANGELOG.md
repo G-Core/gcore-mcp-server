@@ -33,6 +33,11 @@ Built and tested against gcore SDK 0.65.0.
   They are defaults: a call can name another project or region. To confine an
   agent, use a key limited to one project.
 
+### Security
+
+- `docutils` (via fastmcp) is updated to 0.23.2 for GHSA-c3cf-rq9c-2hg9 and
+  GHSA-v94f-35v7-v735.
+
 ## [1.5.2] - 2026-12-14
 
 Built and tested against gcore SDK 0.65.0.
