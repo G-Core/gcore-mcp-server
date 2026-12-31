@@ -518,7 +518,7 @@ server = [
 
 [[package]]
 name = "gcore"
-version = "0.65.0"
+version = "0.66.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "anyio" },
@@ -528,14 +528,14 @@ dependencies = [
     { name = "sniffio" },
     { name = "typing-extensions" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/bb/2e/50ba3d4a7d1f77b4818df1f463c2f20550010fe185dbc51ee68a4f885de3/gcore-0.65.0.tar.gz", hash = "sha256:dad28956b75eae038cc0e32075f3aad0c278e76e6ca7e5fac184f2391174793a", size = 1326925, upload-time = "2026-11-27T12:04:27.144Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/88/dc/e7b821b668a4214b1b35ca864fe6b411baa8d9d0024a2bb710e13531d92d/gcore-0.66.0.tar.gz", hash = "sha256:2b97deb304b2ffe55d4e7e6118be8d53cb4d139448c82dce42288e3940c8fd92", size = 1284463, upload-time = "2026-12-15T09:24:38.617Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/b6/bc/3632035dab856e9826c2294947861f98d05adc690ff7251d0c30bb05e49f/gcore-0.65.0-py3-none-any.whl", hash = "sha256:0ccad2f0046cb2e3cfa943fe985c4105972db3b08e60251d31310cfb95c76acd", size = 1895195, upload-time = "2026-11-27T12:04:25.402Z" },
+    { url = "https://files.pythonhosted.org/packages/06/46/e7b13e1cc81e74ad69ebe6918b247ea8a8aa8087827b08e08f90bf02996a/gcore-0.66.0-py3-none-any.whl", hash = "sha256:df89c59ed7ad69ebd9d8b9f120fec23f46aeee60d62c48aff6e02d7188375108", size = 1844105, upload-time = "2026-12-15T09:24:36.941Z" },
 ]
 
 [[package]]
 name = "gcore-mcp-server"
-version = "1.5.3"
+version = "1.6.0"
 source = { editable = "." }
 dependencies = [
     { name = "fastmcp" },
@@ -568,7 +568,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "fastmcp", specifier = ">=4.0.2,<5" },
-    { name = "gcore", specifier = "==0.65.0" },
+    { name = "gcore", specifier = "==0.66.0" },
     { name = "httpx", marker = "extra == 'dev'", specifier = ">=0.28.1" },
     { name = "pydantic-monty", specifier = ">=1.4,<2" },
     { name = "pytest", marker = "extra == 'dev'", specifier = ">=7.0.0" },

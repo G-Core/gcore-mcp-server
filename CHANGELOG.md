@@ -13,6 +13,40 @@ Each release lists the gcore SDK version it was built and tested against.
 Every change to the server is released when it is merged, so there is no
 Unreleased section: the pull request adds its version's section at the top.
 
+## [1.6.0] - 2026-12-31
+
+Built and tested against gcore SDK 0.66.0.
+
+### Added
+
+- `cloud.pricing.routers.preview` (read): the price of a router before you
+  create it, including egress traffic.
+- `storage.statistics.get_free_allowance` (read): how much of this month's
+  free storage allowance is used.
+- `streaming.directories.list` (read): directories and videos at the root of
+  your video hosting.
+
+### Removed
+
+- `cloud.k8s.list_versions` is now `cloud.k8s.versions.list`. Update any
+  `GCORE_TOOLS` or `GCORE_DENY_TOOLS` pattern that names the old operation.
+
+### Changed
+
+- `cloud.security_groups.update`, `cloud.security_groups.rules.create` and
+  `cloud.security_groups.rules.delete` (and `_and_poll`): the `group_id`
+  parameter is now `security_group_id`.
+- `cloud.baremetal.servers.rebuild` (and `_and_poll`) now needs `image_id`,
+  takes no `region_id`, and accepts `password`, `ssh_key_id` and `dry_run`.
+  `rebuild_and_poll` waits for every task.
+- `cloud.ports.update` and `cloud.ports.delete` accept `dry_run`, which runs
+  every check and changes nothing. Subnets accept `enable_gateway`.
+- Router `external_gateway_info` is simpler: omit `network_id` to let the
+  platform choose the external network.
+- Results: secrets show `created_at` instead of `created`, and deleting an
+  instance, bare metal server, placement group or port returns named task
+  lists (a port delete also lists what it keeps, such as floating IPs).
+
 ## [1.5.3] - 2026-12-31
 
 Built and tested against gcore SDK 0.65.0.
