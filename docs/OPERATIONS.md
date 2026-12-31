@@ -355,8 +355,8 @@ date. Regenerate it with `UPDATE_SNAPSHOTS=1 uv run pytest tests/test_catalog.py
 | `cloud.load_balancers.l7_policies.rules.delete_and_poll` | destructive | Delete L7 rule and poll for the result. |
 | `cloud.load_balancers.l7_policies.rules.get` | read | Get load balancer L7 rule |
 | `cloud.load_balancers.l7_policies.rules.list` | read | List load balancer L7 policy rules |
-| `cloud.load_balancers.l7_policies.rules.replace` | destructive | Replace load balancer L7 rule properties |
-| `cloud.load_balancers.l7_policies.rules.replace_and_poll` | destructive | Replace L7 rule and poll for the result. |
+| `cloud.load_balancers.l7_policies.rules.replace` | write | Replace load balancer L7 rule properties |
+| `cloud.load_balancers.l7_policies.rules.replace_and_poll` | write | Replace L7 rule and poll for the result. |
 | `cloud.load_balancers.l7_policies.update` | write | Updates only provided fields; omitted ones stay unchanged. |
 | `cloud.load_balancers.l7_policies.update_and_poll` | write | Update L7 policy and poll for completion. |
 | `cloud.load_balancers.list` | read | List load balancers |
@@ -385,8 +385,8 @@ date. Regenerate it with `UPDATE_SNAPSHOTS=1 uv run pytest tests/test_catalog.py
 | `cloud.load_balancers.pools.members.delete_and_poll` | destructive | Delete pool member and poll for the result. |
 | `cloud.load_balancers.pools.members.get` | read | Get load balancer pool member |
 | `cloud.load_balancers.pools.members.list` | read | List load balancer pool members |
-| `cloud.load_balancers.pools.members.replace` | destructive | Replaces the full set of pool members with the provided list (declarative, desired-state semantics): members present in the payload are created or updated, members currently on the pool but absent from the payload are deleted. |
-| `cloud.load_balancers.pools.members.replace_and_poll` | destructive | Replace the pool's entire member list, poll for the result and return the resulting members. |
+| `cloud.load_balancers.pools.members.replace` | write | Replaces the full set of pool members with the provided list (declarative, desired-state semantics): members present in the payload are created or updated, members currently on the pool but absent from the payload are deleted. |
+| `cloud.load_balancers.pools.members.replace_and_poll` | write | Replace the pool's entire member list, poll for the result and return the resulting members. |
 | `cloud.load_balancers.pools.members.update` | write | Updates the specified member's mutable settings. |
 | `cloud.load_balancers.pools.members.update_and_poll` | write | Update pool member and poll for the result. |
 | `cloud.load_balancers.pools.update` | write | Updates the specified load balancer pool with the provided changes. |
@@ -486,7 +486,7 @@ date. Regenerate it with `UPDATE_SNAPSHOTS=1 uv run pytest tests/test_catalog.py
 | `cloud.reserved_fixed_ips.vip.candidate_ports.list` | read | Use [GET /v1/projects/{`project_id`}/ports](#operation/GlobalPortListView.get) with `?network_ids={network_id}&attached=true` instead. |
 | `cloud.reserved_fixed_ips.vip.connected_ports.add` | write | Use [PATCH /v1/projects/{`project_id`}/ports/{`port_id`}](#operation/GlobalPortDetailView.patch) instead. |
 | `cloud.reserved_fixed_ips.vip.connected_ports.list` | read | Use [GET /v1/projects/{`project_id`}/ports](#operation/GlobalPortListView.get) with `?network_ids={network_id}` instead. |
-| `cloud.reserved_fixed_ips.vip.connected_ports.replace` | destructive | Use [PATCH /v1/projects/{`project_id`}/ports/{`port_id`}](#operation/GlobalPortDetailView.patch) instead. |
+| `cloud.reserved_fixed_ips.vip.connected_ports.replace` | write | Use [PATCH /v1/projects/{`project_id`}/ports/{`port_id`}](#operation/GlobalPortDetailView.patch) instead. |
 | `cloud.reserved_fixed_ips.vip.toggle` | write | Use [PATCH /v1/projects/{`project_id`}/ports/{`port_id`}](#operation/GlobalPortDetailView.patch) instead. |
 | `cloud.secrets.delete` | destructive | Delete secret |
 | `cloud.secrets.get` | read | Get secret |
@@ -503,7 +503,7 @@ date. Regenerate it with `UPDATE_SNAPSHOTS=1 uv run pytest tests/test_catalog.py
 | `cloud.security_groups.rules.create_and_poll` | write | Create a security group rule and poll for completion. |
 | `cloud.security_groups.rules.delete` | destructive | Delete a specific rule from a security group. |
 | `cloud.security_groups.rules.delete_and_poll` | destructive | Delete a security group rule and poll for completion. |
-| `cloud.security_groups.rules.replace` | destructive | Update the configuration of an existing security group rule. |
+| `cloud.security_groups.rules.replace` | write | Update the configuration of an existing security group rule. |
 | `cloud.security_groups.update` | write | Updates the specified security group with the provided changes. |
 | `cloud.security_groups.update_and_poll` | write | Update security group and poll for the result. |
 | `cloud.snapshot_schedules.add_schedules` | write | Add new schedules to an existing snapshot policy. |
@@ -685,7 +685,7 @@ date. Regenerate it with `UPDATE_SNAPSHOTS=1 uv run pytest tests/test_catalog.py
 | `storage.sftp_storages.delete` | destructive | Deletes an SFTP storage instance. |
 | `storage.sftp_storages.get` | read | Returns details of a specific SFTP storage instance (without credentials). |
 | `storage.sftp_storages.list` | read | Returns a paginated list of SFTP storage instances for the authenticated client. |
-| `storage.sftp_storages.update` | write | Updates SFTP storage configuration and/or credentials including password and SSH key management. |
+| `storage.sftp_storages.update` | destructive | Updates SFTP storage configuration and/or credentials including password and SSH key management. |
 | `storage.ssh_keys.create` | write | Creates an SSH public key for SFTP storage access. |
 | `storage.ssh_keys.delete` | destructive | Removes an SSH public key. |
 | `storage.ssh_keys.get` | read | Retrieves a single SSH key by ID. |

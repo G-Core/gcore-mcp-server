@@ -2053,14 +2053,14 @@
   ]
  },
  "cloud.load_balancers.l7_policies.rules.replace": {
-  "access": "destructive",
+  "access": "write",
   "required": [
    "l7rule_id",
    "l7policy_id"
   ]
  },
  "cloud.load_balancers.l7_policies.rules.replace_and_poll": {
-  "access": "destructive",
+  "access": "write",
   "required": [
    "l7rule_id",
    "l7policy_id",
@@ -2257,13 +2257,13 @@
   ]
  },
  "cloud.load_balancers.pools.members.replace": {
-  "access": "destructive",
+  "access": "write",
   "required": [
    "pool_id"
   ]
  },
  "cloud.load_balancers.pools.members.replace_and_poll": {
-  "access": "destructive",
+  "access": "write",
   "required": [
    "pool_id"
   ]
@@ -2853,7 +2853,7 @@
   ]
  },
  "cloud.reserved_fixed_ips.vip.connected_ports.replace": {
-  "access": "destructive",
+  "access": "write",
   "required": [
    "port_id"
   ]
@@ -2958,7 +2958,7 @@
   ]
  },
  "cloud.security_groups.rules.replace": {
-  "access": "destructive",
+  "access": "write",
   "required": [
    "rule_id",
    "direction"
@@ -3890,7 +3890,7 @@
   "required": []
  },
  "storage.sftp_storages.update": {
-  "access": "write",
+  "access": "destructive",
   "required": [
    "storage_id"
   ]

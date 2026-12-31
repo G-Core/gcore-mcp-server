@@ -12,8 +12,8 @@ per call instead of requiring ``GCORE_CLOUD_PROJECT_ID``/``GCORE_CLOUD_REGION_ID
   inside one resource (``k8s.clusters.pools.list``), needs an explicit
   region; the error lists the regions to choose from.
 
-The environment variables still pin a project and/or region for users who want
-the server scoped to one; then nothing here applies to that parameter.
+The environment variables set a fixed default instead (not a limit: a call may
+name another value); then nothing here applies to that parameter.
 
 The lookups respect the deny-list: when ``cloud.projects.list`` (or
 ``cloud.regions.list``) is denied, nothing is looked up and the parameter must
