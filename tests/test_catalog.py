@@ -260,6 +260,17 @@ def test_argument_docs_reach_the_schema() -> None:
             "cloud.databases.postgres.clusters.user_credentials.regenerate",
             Access.DESTRUCTIVE,
         ),
+        # Can replace or remove the password.
+        ("storage.sftp_storages.update", Access.DESTRUCTIVE),
+        # Replaces that can be undone (overrides, incl. _and_poll).
+        ("cloud.load_balancers.pools.members.replace", Access.WRITE),
+        ("cloud.load_balancers.pools.members.replace_and_poll", Access.WRITE),
+        ("cloud.reserved_fixed_ips.vip.connected_ports.replace", Access.WRITE),
+        ("cloud.security_groups.rules.replace", Access.WRITE),
+        ("cloud.load_balancers.l7_policies.rules.replace", Access.WRITE),
+        ("cloud.load_balancers.l7_policies.rules.replace_and_poll", Access.WRITE),
+        # Deletes the server and provisions a new one.
+        ("cloud.gpu_baremetal.clusters.servers.replace", Access.DESTRUCTIVE),
     ],
 )
 def test_classification(name: str, expected: Access) -> None:

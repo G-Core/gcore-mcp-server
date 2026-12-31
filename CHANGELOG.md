@@ -13,6 +13,31 @@ Each release lists the gcore SDK version it was built and tested against.
 Every change to the server is released when it is merged, so there is no
 Unreleased section: the pull request adds its version's section at the top.
 
+## [1.5.3] - 2026-12-31
+
+Built and tested against gcore SDK 0.65.0.
+
+### Changed
+
+- `storage.sftp_storages.update` is destructive: it can replace or remove the
+  password.
+- These are writes, since whatever they drop can be added back (including
+  `_and_poll`): `cloud.load_balancers.pools.members.replace`,
+  `cloud.reserved_fixed_ips.vip.connected_ports.replace`,
+  `cloud.security_groups.rules.replace`,
+  `cloud.load_balancers.l7_policies.rules.replace`.
+
+### Fixed
+
+- The docs called `GCORE_CLOUD_PROJECT_ID` / `GCORE_CLOUD_REGION_ID` a limit.
+  They are defaults: a call can name another project or region. To confine an
+  agent, use a key limited to one project.
+
+### Security
+
+- `docutils` (via fastmcp) is updated to 0.23.2 for GHSA-c3cf-rq9c-2hg9 and
+  GHSA-v94f-35v7-v735.
+
 ## [1.5.2] - 2026-12-14
 
 Built and tested against gcore SDK 0.65.0.

@@ -83,9 +83,17 @@ OVERRIDES: Final[dict[str, Access]] = {
     "dns.zones.dnssec.update": Access.DESTRUCTIVE,
     # Deletes the port to create a floating IP; a failure can lose the address.
     "cloud.ports.convert": Access.DESTRUCTIVE,
+    # Can replace or remove the password: the old one is gone, like a regenerate.
+    "storage.sftp_storages.update": Access.DESTRUCTIVE,
     # Drops cached copies only: the CDN fetches them from the origin again,
     # which is what a deploy needs. No data is lost, so it's a write.
     "cdn.cdn_resources.purge": Access.WRITE,
+    # Settings that can be set back: a dropped member or port can be re-added,
+    # a rule's old values restored. Nothing is lost.
+    "cloud.load_balancers.pools.members.replace": Access.WRITE,
+    "cloud.reserved_fixed_ips.vip.connected_ports.replace": Access.WRITE,
+    "cloud.security_groups.rules.replace": Access.WRITE,
+    "cloud.load_balancers.l7_policies.rules.replace": Access.WRITE,
 }
 
 

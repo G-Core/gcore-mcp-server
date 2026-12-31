@@ -165,9 +165,10 @@ When a request doesn't say:
   and each item shows its region. Other operations act on a specific resource, so
   they take the region from it, or the model asks you.
 
-To keep the server to one project and/or region, set `GCORE_CLOUD_PROJECT_ID`
-and/or `GCORE_CLOUD_REGION_ID`. The region pin applies to regional operations
-only. Instances, bare metal servers, placement groups and ports use the global
+`GCORE_CLOUD_PROJECT_ID` and `GCORE_CLOUD_REGION_ID` set a fixed default instead.
+It's not a limit: a call can still name another project or region. To confine an
+agent, use a key with access to one project only. The region default applies to
+regional operations only. Instances, bare metal servers, placement groups and ports use the global
 view API: their lists cover every region, and a create needs an explicit
 region. If you deny `cloud.projects.list` or
 `cloud.regions.list` with `GCORE_DENY_TOOLS`, nothing is looked up for you: pin
@@ -312,10 +313,11 @@ data, its settings or a credential. For example, `delete`, `replace`, `rebuild`,
 `revert` and `regenerate` are destructive. Changes that interrupt a service but can
 be undone are writes: power actions (start/stop/reboot), `update`, `detach`,
 `disable`, `toggle`, `resize` and `upgrade`. If every reboot needed approval, you
-would soon turn approval off, and deletes would then run unchecked. A few
-exceptions: resizing a GPU cluster deletes servers with their local storage, and
-disabling DNSSEC deletes the signing keys, so both are destructive. A CDN cache
-purge is a write: it drops cached copies only, and deploys need it. The class is
+would soon turn approval off, and deletes would then run unchecked. Exceptions,
+destructive: GPU cluster resize (deletes servers), DNSSEC disable (deletes
+keys), SFTP storage update (can replace the password). Writes: CDN cache purge,
+and replacing pool members, VIP ports, security group rules or L7 rules, since
+whatever is dropped can be added back. The class is
 shown in search results and schemas, and the full list is in
 [docs/OPERATIONS.md](docs/OPERATIONS.md).
 
@@ -399,7 +401,7 @@ a safe default off.
 | variable | default | meaning, and when to change it |
 |---|---|---|
 | `GCORE_API_KEY` | (required) | Gcore API key. Without it, tools are listed but every call fails with a clear error. For a hard read-only guarantee, use a token of a read-only user (see Safety). |
-| `GCORE_CLOUD_PROJECT_ID` / `GCORE_CLOUD_REGION_ID` | unset | Pin cloud calls to one project and/or region. Unset: the account's default project, and list calls search every region. Pin them when an agent should only touch one project or region. The region pin doesn't apply to global view operations (instances, bare metal servers, placement groups, ports). |
+| `GCORE_CLOUD_PROJECT_ID` / `GCORE_CLOUD_REGION_ID` | unset | Default project and/or region for calls that omit them; not a limit. Unset: the account's default project, and list calls search every region. The region default doesn't apply to global view operations (instances, bare metal servers, placement groups, ports). |
 | `GCORE_BASE_URL` | `https://api.gcore.com` | API endpoint. Change only for a non-production endpoint. |
 | `GCORE_WAIT_TIMEOUT` | `50` | Seconds a `*_and_poll` call waits for its task. A longer one (a load balancer takes ~90 s) returns `still_running` with its task id, to wait on with `cloud.tasks.poll` (bounded the same way), instead of the client timing out (many give up after 60 s) and the model starting it again. Raise it only if all your clients wait longer; `0` waits until done. |
 | `GCORE_POLLING_TIMEOUT_SECONDS` | `7200` | The SDK's own limit for one task poll. Rarely needed: `GCORE_WAIT_TIMEOUT` returns much sooner. |
@@ -438,7 +440,7 @@ uv tool install "gcore-mcp-server@git+https://github.com/G-Core/gcore-mcp-server
 ```
 
 These commands follow the `main` branch. To pin a release, add its tag to the URL,
-for example `…/gcore-mcp-server.git@v1.5.2`. Releases are listed on the
+for example `…/gcore-mcp-server.git@v1.5.3`. Releases are listed on the
 [releases page](https://github.com/G-Core/gcore-mcp-server/releases).
 
 ## Upgrading
